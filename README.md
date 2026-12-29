@@ -14,7 +14,7 @@
 
 小米 9 照常启动 MIUI，Debian 在后台运行。在电脑上用 SSH 管理服务，通过 VNC 打开中文 XFCE 桌面。这个仓库记录了内核适配、开机驱动加载和容器部署的完整过程，并提供配套源码、补丁与工具。
 
-[下载 RC1](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/tag/v1.0.0-rc1) · [安装与恢复](docs/MAGISK.md) · [配套软件下载](#配套软件下载) · [本机编译](source/docs/BUILD.md) · [实机开发笔记](notes/README.md) · [验证记录](docs/STATUS.md) · [公开前复核](docs/RELEASE-REVIEW.md)
+**[中文文档目录](docs/i18n/zh/INDEX.md)** · [下载 RC1](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/tag/v1.0.0-rc1) · [安装与恢复](docs/MAGISK.md) · [配套软件下载](#配套软件下载) · [本机编译](source/docs/BUILD.md) · [实机开发笔记](notes/README.md) · [验证记录](docs/STATUS.md) · [公开前复核](docs/RELEASE-REVIEW.md)
 
 > [!WARNING]
 > **RC1 是实验版本。** 原型机上运行过 Debian、Docker 和使用 Adreno 640 的 OpenGL 应用。RC1 内核与安装器只完成了电脑端验证，尚未在真机上验证启动和恢复。写入 boot 有无法开机的风险。已经换过内核、缺少可核对的外部备份或没有 USB Fastboot 恢复条件时，请勿写入。
@@ -45,7 +45,7 @@
 | 布局 | 非 A/B，`boot` 为 128 MiB。准备好本机的 USB Fastboot 恢复环境 |
 | 不随包提供 | MIUI 固件、个人 boot、Magisk 应用、Droidspaces、Debian 根文件系统及第三方 APK |
 
-在 Magisk 模块页选择直装包时只预检并备份。**先把 `boot-before.img` 复制到电脑，核对大小（134217728 字节）和 SHA-256，再正常重启以激活模块。** 首次点「操作」会显示警告。3 至 90 秒内再次点击并通过检查后会写入 `boot`。**移除模块不会恢复原内核。** 写入前请读完[安装与恢复步骤](docs/MAGISK.md)。 另有[英文版安装与恢复指南](docs/MAGISK.en.md)。
+在 Magisk 模块页选择直装包时只预检并备份。**先把 `boot-before.img` 复制到电脑，核对大小（134217728 字节）和 SHA-256，再正常重启以激活模块。** 首次点「操作」会显示警告。3 至 90 秒内再次点击并通过检查后会写入 `boot`。**移除模块不会恢复原内核。** 写入前请读完[安装与恢复步骤](docs/MAGISK.md)。
 
 ## 配套软件下载
 

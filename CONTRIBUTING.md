@@ -1,6 +1,6 @@
 # 参与项目 · Contributing
 
-[项目首页](README.md) · [English overview](docs/i18n/README.en.md) · [范围和许可](LICENSE.md) · [公开前复核](docs/RELEASE-REVIEW.md)
+[项目首页](README.md) · [中文文档目录](docs/i18n/zh/INDEX.md) · [English contribution guide](docs/i18n/en/CONTRIBUTING.md) · [范围和许可](LICENSE.md) · [公开前复核](docs/RELEASE-REVIEW.md)
 
 ## 报告问题
 
@@ -20,8 +20,8 @@
 
 1. 说明变更原因和验证方法。引用上游时提供项目、精确提交、修改范围和适用声明。保留现有署名和许可证。内核修改请标明变更及日期。仅提交有权贡献的内容。
 2. 检查未跟踪文件和暂存差异。构建输出、原始归档和设备文件放在仓库外。涉及设备写入的改动应提供失败路径和恢复验证记录，电脑模拟与实机结果分列。
-3. 修改首页时同步维护简体中文、英语、土耳其语、日语、印尼语、葡萄牙语和法语。命令、型号、校验值、风险及适用范围不能在翻译时改变。详细工程资料以简体中文为主，另有[英文安装与恢复指南](docs/MAGISK.en.md)。
-4. 在完整检出目录中执行下方离线检查。它检查本仓库内的文档链接和跨语言关键字段。外部站点可用性需另外复核。
+3. 同步维护简体中文、英语、土耳其语、日语、印尼语、巴西葡萄牙语和法语的首页、目录与指南。命令、型号、校验值、风险及适用范围保持一致。读者选定语言后，正文链接应指向该语言的对应章节。设备提示保留原文，并在旁边解释。
+4. 在完整检出目录中执行下方离线检查。它核对七种语言的导航、项目内链接、命令示例、版本号、校验值和关键配置。请另行核对外部网站和译文含义。
 
 ```bash
 python3 -I -B tools/check-docs.py
@@ -29,11 +29,3 @@ git diff --check
 ```
 
 未改动的 RC1 源码可在 Linux 上运行 `bash build.sh check`。本地修改过源码后，使用全新目录和 `bash build.sh edited`，另行核查修改内容。不要为了让旧版校验通过而覆盖 RC1 的清单或标签。提交新版本时同时维护源码、补丁、校验记录和测试边界。
-
-## English
-
-When reporting a problem, include the device codename, exact firmware, kernel and tool versions, release or commit, stage, expected result, actual result and the last known good step. Distinguish host checks, simulation, the development phone and a physical test of the exact package. Never repeat a partition write just to file an issue.
-
-Use a small, redacted excerpt. Keep personal images, raw logs, serial numbers, IMEI, network identifiers, credentials and keys out of issues and Git history. Do not disclose sensitive security details publicly.
-
-Explain your changes and tests. Cite the upstream commit and preserve attribution, change notices and applicable terms. Keep all seven overview pages consistent. Run the offline documentation checks above in a complete checkout. Record any untested scenarios. See [license scope](LICENSE.md) and [release review](docs/RELEASE-REVIEW.md) before redistributing artifacts.

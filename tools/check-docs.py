@@ -10,11 +10,17 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 TAG = "v1.0.0-rc1"
 LEDGER = ROOT / "releases" / TAG / "SHA256SUMS"
-PAGES = [ROOT / "README.md"] + [
-    ROOT / "docs/i18n" / ("README." + code + ".md")
-    for code in ("en", "tr", "ja", "id", "pt-BR", "fr")
-]
-LABELS = ("简体中文", "English", "Türkçe", "日本語", "Bahasa Indonesia", "Português", "Français")
+I18N = ROOT / "docs/i18n"
+LANGUAGES = {
+    "zh": "简体中文", "en": "English", "tr": "Türkçe", "ja": "日本語",
+    "id": "Bahasa Indonesia", "pt-BR": "Português", "fr": "Français",
+}
+TRANSLATED = tuple(code for code in LANGUAGES if code != "zh")
+HOME = {lang: I18N / f"README.{lang}.md" for lang in TRANSLATED}
+HOME["zh"] = ROOT / "README.md"
+INDEX = {lang: I18N / lang / "INDEX.md" for lang in LANGUAGES}
+PAGES = [HOME[lang] for lang in LANGUAGES]
+LEGACY = ROOT / "docs/MAGISK.en.md"
 PROJECT = "/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/"
 RC1 = (
     "cepheus", "V12.5.6.0.RFACNXM", "4.14.180-perf-gb24d113", "4.14.190-perf-mi9ds",
@@ -26,8 +32,6 @@ RC1 = (
 )
 LINK = re.compile(r'\]\(([^)\n]+)\)|\bhref="([^"\n]+)"')
 FENCE = re.compile(r"^\x60\x60\x60[^\n]*\n(.*?)^\x60\x60\x60\s*$", re.M | re.S)
-I18N = ROOT / "docs/i18n"
-TRANSLATED = ("ja",)
 SOURCES = {
     "RELEASE": "releases/v1.0.0-rc1/README.md",
     "MAGISK": "docs/MAGISK.md",
@@ -50,11 +54,15 @@ SOURCES = {
     "CONTRIBUTING": "CONTRIBUTING.md",
 }
 TOPICS = {ROOT / path: name for name, path in SOURCES.items()}
-TOPICS[ROOT / "docs/MAGISK.en.md"] = "MAGISK"
+TOPICS[LEGACY] = "MAGISK"
 TOPICS[ROOT / "tools/magisk"] = "INSTALLER"
-HOME = {lang: I18N / f"README.{lang}.md" for lang in TRANSLATED}
 FOLDERS = {I18N / lang: lang for lang in TRANSLATED}
 ORIGINAL_RELEASE = "https://github.com" + PROJECT + "releases/tag/" + TAG
+# These are verbatim message prefixes from the RC1 installer, for comparison on the phone.
+MESSAGES = (
+    "预检通过", "尚未刷写。再次操作将直接修改 boot 分区", "boot 写入和读回一致，尚未重启。",
+    "写入失败。已恢复原 boot 并读回确认。", "危险：恢复未验证。", "读回一致但关闭异常。",
+)
 errors = []
 
 
@@ -75,6 +83,22 @@ def code_samples(text):
     return [re.sub(r"^# 在存放发布归档的目录中\n", "", block) for block in FENCE.findall(text)]
 
 
+def language_bar(page, doc, pages):
+    """Only the explicit language selector may leave the current document set."""
+    lookup = {target: LANGUAGES[lang] for lang, target in pages.items()}
+    active = re.findall(r"<strong>([^<]+)</strong>", doc)
+    check([label for label in active if label in LANGUAGES.values()] == [lookup[page]],
+          page, "wrong active language")
+    switches = re.findall(r'<a href="([^"\n]+)">([^<]+)</a>', doc)
+    targets = []
+    for target, label in switches:
+        path = (page.parent / unquote(target)).resolve()
+        check(lookup.get(path) == label, page, f"language and destination differ: {label}")
+        targets.append(path)
+    check(len(targets) == len(lookup) - 1 and set(targets) == set(lookup) - {page},
+          page, "language switch must reach the other six pages")
+
+
 def check_translation(page, text, topic):
     source = ROOT / SOURCES[topic]
     if not source.is_file():
@@ -82,12 +106,17 @@ def check_translation(page, text, topic):
         return
     original = source.read_text(encoding="utf-8")
     before, after = code_samples(original), code_samples(text)
-    if topic == "FIELD" and after:
+    if topic in ("FIELD", "CHECKLIST") and after:
+        check_prose(page, after[0], FOLDERS[page.parent])
+    if topic == "FIELD" and before and after:
         # Translate labels while keeping every Mermaid edge and node.
         before[0] = re.sub(r'"[^"\n]+"', '""', before[0])
         after[0] = re.sub(r'"[^"\n]+"', '""', after[0])
     if topic == "CHECKLIST":
-        check(len(after) == 1 and after[0].count("### ") == 3, page, "missing report template")
+        lines = r"^(?:### |- |\d+\. )"
+        check(len(before) == len(after) == 1 and
+              re.findall(lines, before[0], re.M) == re.findall(lines, after[0], re.M),
+              page, "incomplete report template")
         check(text.count("- [ ] ") == original.count("- [ ] "), page, "checklist incomplete")
     else:
         check(after == before, page, "different command blocks, test output or graph topology")
@@ -111,8 +140,34 @@ def check_translation(page, text, topic):
         check("MIT" in text and "CC BY 4.0" in text,
               page, "missing license scope")
     if topic == "DEBIAN":
-        for val in ("55, 209, 166", "243, 157, 59", "20, 37, 57", "trixie-security"):
-            check(val in text, page, f"missing deployment example {val}")
+        rows = r"^\| \x60trixie.*$|^\| [^|\n]*(\| \(\d+, \d+, \d+\) \|.*)$"
+
+        def examples(content):
+            return [m[1] or m[0] for m in re.finditer(rows, content, re.M)]
+
+        check(len(examples(original)) == 4 and examples(original) == examples(text),
+              page, "APT sources or paired GPU readbacks differ")
+
+
+def check_index(page, lang, targets):
+    if lang == "zh":
+        guides = {ROOT / src for src in SOURCES.values()}
+    else:
+        guides = {I18N / lang / (topic + ".md") for topic in SOURCES}
+    check(len(targets) == len(guides) and set(targets) == guides, page,
+          "index must link once to every guide in the selected language")
+
+
+def check_prose(page, doc, lang):
+    # UI strings, log excerpts and the language selector are intentionally verbatim.
+    prose = re.sub(r'<p align="center">.*?</p>|\x60[^\x60\n]*\x60', "", doc, flags=re.S)
+    if lang == "ja":
+        check(re.search(r"[\u3041-\u3096\u30a1-\u30fa]", prose), page, "expected Japanese prose")
+        for line in prose.splitlines():
+            if re.search(r"[\u4e00-\u9fff]{8,}", line) and not re.search(r"[\u3041-\u30fa]", line):
+                check(False, page, "check untranslated Japanese text")
+    else:
+        check(not re.search(r"[\u4e00-\u9fff]", prose), page, "check untranslated Chinese text")
 
 
 def scan(page, ledger):
@@ -120,11 +175,24 @@ def scan(page, ledger):
     check(text.count("\x60" * 3) % 2 == 0, page, "unclosed code block")
     doc = FENCE.sub("", text)
     links = set()
-    languages = []
     count = 0
-    lang = FOLDERS.get(page.parent) or next((l for l, path in HOME.items() if path == page), None)
+    language = FOLDERS.get(page.parent) or next((l for l, path in HOME.items() if path == page), None)
+    if page == LEGACY:
+        language = "en"
+    elif page == INDEX["zh"]:
+        language = "zh"
+    lang = language if language in TRANSLATED else None
     directory = I18N / lang if lang else None
+    overview = page in PAGES
+    index = page in INDEX.values()
+    if overview or index:
+        language_bar(page, doc, HOME if overview else INDEX)
+    if lang:
+        check_prose(page, doc, lang)
+        if not overview:
+            check(doc.startswith("# "), page, "missing guide title")
     within = set()
+    guides = []
     for md, html in LINK.findall(doc):
         target = md or html
         u = urlsplit(target)
@@ -132,8 +200,11 @@ def scan(page, ledger):
         if u.scheme or u.netloc:
             check(u.scheme in ("https", "http") and bool(u.netloc) and not u.username,
                   page, f"unexpected URL {target}")
-            if u.netloc == "github.com" and u.path.startswith(PROJECT):
-                rel = u.path[len(PROJECT):]
+            github_path = unquote(u.path)
+            if lang and u.hostname == "github.com":
+                check(github_path.rstrip("/") != PROJECT.rstrip("/"), page, "link to the selected home page")
+            if u.hostname == "github.com" and github_path.startswith(PROJECT):
+                rel = github_path[len(PROJECT):]
                 if rel.startswith("releases/download/"):
                     check(rel.startswith(f"releases/download/{TAG}/")
                           and rel.rsplit("/", 1)[-1] in ledger | {"SHA256SUMS"},
@@ -141,20 +212,20 @@ def scan(page, ledger):
                 if rel.startswith(("blob/", "tree/")):
                     bits = rel.split("/", 2)
                     check(len(bits) == 3 and bits[1] in (TAG, "main")
-                          and (ROOT / unquote(bits[-1])).exists(), page, f"missing project path {rel}")
+                          and (ROOT / bits[-1]).exists(), page, f"missing project path {rel}")
                 if lang and rel.startswith(("blob/", "tree/")):
-                    path = ROOT / unquote(rel.split("/", 2)[-1])
+                    path = ROOT / rel.split("/", 2)[-1]
                     check(path.suffix.lower() != ".md" and path not in TOPICS and
                           not (path / "README.md").exists(), page, "use a local translated guide")
                 if lang and rel.startswith("releases/tag/"):
                     check(page == directory / "RELEASE.md" and target == ORIGINAL_RELEASE,
                           page, "route releases through the translated file list")
-                if lang:
-                    check(rel != "", page, "link to the selected home page")
             links.add("RELEASE" if target == ORIGINAL_RELEASE else target)
             continue
         if not u.path:
             check(unquote(u.fragment) in anchors(doc), page, f"unmatched heading {target}")
+            if not overview:
+                links.add(target)
             continue
         p = (page.parent / unquote(u.path)).resolve()
         check(p.is_relative_to(ROOT) and p.exists(), page, f"missing or external path {target}")
@@ -163,8 +234,15 @@ def scan(page, ledger):
         if u.fragment and p.is_file() and p.suffix == ".md":
             check(unquote(u.fragment) in anchors(p.read_text(encoding="utf-8")),
                   page, f"unmatched destination heading {target}")
-        if html and page in PAGES and p in PAGES:
-            languages.append(p)
+        if html and ((overview and p in PAGES) or (index and p in INDEX.values())):
+            continue
+        if index and p != HOME[language]:
+            guides.append(p)
+        if language and p == INDEX[language]:
+            within.add("INDEX")
+            continue
+        if language and p == HOME[language]:
+            within.add("HOME")
             continue
         topic = TOPICS.get(p)
         if lang:
@@ -172,36 +250,29 @@ def scan(page, ledger):
                 check(p.stem in SOURCES or p.stem == "INDEX", page, f"unknown guide {target}")
                 topic = p.stem
                 within.add(topic)
-            elif p == HOME[lang]:
-                within.add("HOME")
             elif p.suffix.lower() == ".md" or (p / "README.md").exists() or p in TOPICS:
                 check(False, page, f"link leaves {lang} documentation: {target}")
         if topic != "INDEX":
             links.add(topic or str(p))
-    if lang:
-        if page == HOME[lang]:
-            check("INDEX" in within, page, "missing local index")
+    if index:
+        check_index(page, language, guides)
+        check("HOME" in within, page, "missing local home link")
+    elif lang and not overview:
+        check({"INDEX", "HOME"} <= within, page, "missing return to index or home")
+        topic = "MAGISK" if page == LEGACY else page.stem
+        if topic in SOURCES:
+            check_translation(page, text, topic)
         else:
-            check("HOME" in within, page, "missing local home link")
-            if page.stem == "INDEX":
-                check(within == set(SOURCES) | {"HOME"}, page, "incomplete local guide index")
+            check(False, page, "unmapped translated document")
+        columns = None
+        for line in doc.splitlines():
+            if line.startswith("|"):
+                columns = columns or line.count("|")
+                check(line.endswith("|") and line.count("|") == columns, page, "broken table row")
             else:
-                check("INDEX" in within, page, "missing return to index")
-                if page.stem in SOURCES:
-                    check_translation(page, text, page.stem)
-                else:
-                    check(False, page, "unmapped translated document")
-            columns = None
-            for line in doc.splitlines():
-                if line.startswith("|"):
-                    columns = columns or line.count("|")
-                    check(line.endswith("|") and line.count("|") == columns, page, "broken table row")
-                else:
-                    columns = None
-    if page in PAGES:
-        check(len(languages) == 6 and set(languages) == set(PAGES) - {page},
-              page, "language switch must reach the six other pages")
-        check(f"<strong>{LABELS[PAGES.index(page)]}</strong>" in text, page, "wrong active language")
+                columns = None
+    if overview:
+        check("INDEX" in within, page, "missing local index")
         check("> [!WARNING]" in doc and doc.find("> [!WARNING]") < doc.find("## "),
               page, "keep the warning before package choices")
         normalized = text.replace("骁龙 855", "Snapdragon 855")
@@ -218,18 +289,29 @@ def scan(page, ledger):
 def main():
     if not (ROOT / "source/kernel/COPYING").exists() or not LEDGER.exists():
         sys.exit("Run in a full Linux or WSL checkout, with the original source tree.")
-    entries = {line.split("  ", 1)[1]: line[:64] for line in LEDGER.read_text().splitlines()}
+    entries = {}
+    for line in LEDGER.read_text(encoding="utf-8").splitlines():
+        digest, sep, name = line.partition("  ")
+        check(sep and name and name not in entries, LEDGER, "bad or duplicate entry")
+        entries[name] = digest
+    for name, messages in (("module/customize.sh", MESSAGES[:1]), ("device.c", MESSAGES[1:])):
+        source = ROOT / "tools/magisk" / name
+        output = source.read_text(encoding="utf-8") if source.is_file() else ""
+        for msg in messages:
+            check(msg in output, source, "update documented installer messages")
     check(len(entries) == 5 and all(re.fullmatch(r"[a-f0-9]{64}", v) for v in entries.values()),
           LEDGER, "expected five RC1 digests")
     docs = {ROOT / p for p in ("README.md", "LICENSE.md", "CONTRIBUTING.md", "source/README.md")}
     for folder in ("docs", "tools", "notes", "releases", "source/docs"):
         docs.update((ROOT / folder).rglob("*.md"))
     docs.update(PAGES)
+    docs.update(INDEX.values())
     docs.update(TOPICS.keys() - {ROOT / "tools/magisk"})
     for folder in FOLDERS:
         docs.update(folder / (topic + ".md") for topic in (*SOURCES, "INDEX"))
     total = 0
     reference = None
+    destinations = {}
     for page in [*PAGES, *sorted(docs - set(PAGES))]:
         if not page.is_file():
             check(False, page, "missing document")
@@ -242,13 +324,30 @@ def main():
                 check(len(blocks) == 2, page, "expected rootfs and build examples")
             else:
                 check((links, blocks) == reference, page, "overview topics, downloads or code blocks differ")
+        if page.parent in FOLDERS and page.stem in SOURCES:
+            expected = destinations.setdefault(page.stem, links)
+            check(links == expected, page, "guide destinations differ between translations")
         if page.name in ("MAGISK.md", "MAGISK.en.md"):
-            check(entries["Mi9-Cepheus-RC1-Magisk.zip"] in page.read_text(encoding="utf-8"),
+            guide = page.read_text(encoding="utf-8")
+            for msg in MESSAGES:
+                check(msg in guide, page, f"missing installer message {msg}")
+            expected = entries.get("Mi9-Cepheus-RC1-Magisk.zip")
+            check(expected and expected in guide,
                   page, "stale installer checksum")
+    if LEGACY.exists() and (I18N / "en/MAGISK.md").exists():
+        current = (I18N / "en/MAGISK.md").read_text(encoding="utf-8")
+        current = current.replace("(../README.en.md)", "(i18n/README.en.md)").replace("(../../../", "(../")
+        current = re.sub(r"\]\(([A-Z]+\.md)\)", r"](i18n/en/\1)", current)
+        legacy = LEGACY.read_text(encoding="utf-8")
+        redirect = "[Current English installer guide](i18n/en/MAGISK.md)\n\n"
+        check(redirect in legacy and legacy.replace(redirect, "") == current,
+              LEGACY, "keep the legacy English entry point in sync")
     if errors:
         sys.exit("\n".join(errors))
-    print(f"OK: {len(docs)} documents, {total} link occurrences, 7 overviews, 42 language switches, "
-          f"{len(TRANSLATED)} translated sets of {len(SOURCES)} guides plus indexes.")
+    switches = 2 * len(PAGES) * (len(PAGES) - 1)
+    print(f"OK: {len(docs)} documents, {total} link occurrences, {len(PAGES)} overviews, "
+          f"{len(INDEX)} indexes, {switches} language switches, "
+          f"{len(TRANSLATED)} translated sets of {len(SOURCES)} guides.")
     print("Offline only. Review translations, external destinations and real hardware separately.")
 
 

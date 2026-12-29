@@ -1,6 +1,6 @@
 # 小米 9 · Magisk 直装内核 RC1
 
-[English installation and recovery guide](MAGISK.en.md) · [公开前复核](RELEASE-REVIEW.md) · [回到首页](../README.md)
+[回到首页](../README.md) · [中文文档目录](i18n/zh/INDEX.md) · [公开前复核](RELEASE-REVIEW.md) · [English installation and recovery guide](i18n/en/MAGISK.md)
 
 **[下载唯一需要在手机里选择的 ZIP](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Magisk.zip)**　[校验清单](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/SHA256SUMS)　[安装器源码](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Installer-Source.zip)　[完整内核源码](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Developer.zip)
 
@@ -28,7 +28,7 @@
 
 1. 从可信来源取得文件。在 Windows 里可用 `Get-FileHash .\Mi9-Cepheus-RC1-Magisk.zip -Algorithm SHA256` 核对下方完整值。保留 ZIP 原样，勿解压或二次打包。
 2. 进入 **Magisk → 模块 → 从本地安装**，选择 `Mi9-Cepheus-RC1-Magisk.zip`。不要用 MIUI 系统更新、Recovery 或 Magisk 首页的「选择并修补一个文件」。
-3. 看到「预检通过」后，先按下节把原 boot 复制到手机以外并核对。此时已在手机上保存模块和备份，**尚未写入 boot**。出现失败时先停下，查看错误。
+3. 看到`预检通过`后，先按下节把原 boot 复制到手机以外并核对。此时已在手机上保存模块和备份，**尚未写入 boot**。出现失败时先停下，查看错误。
 4. 备份核对通过后，正常重启一次以启用模块。这次仍然使用原内核。如果首次重启异常，不继续执行下一段。
 
 ```text
@@ -39,16 +39,16 @@
 
 ### 二、明确确认才写入
 
-1. 系统完全启动后，回到 Magisk 模块页，找到「小米 9 RC1 内核」。第一次点 **操作 / Action** 只做核验，显示警告并保存本次确认状态。
+1. 系统完全启动后，回到 Magisk 模块页，找到「小米 9 RC1 内核」。第一次点 **操作 / Action** 只做核验，显示 `尚未刷写。再次操作将直接修改 boot 分区` 的警告，并保存本次确认状态。
 2. 确认有可用的电脑备份，并能独立恢复后，返回模块页，在警告出现 **3 至 90 秒内** 再点一次 **操作**。第二次核验通过后会直接写入 boot，期间保持供电，不退出、不重启。取消时不再点击，等待超过 90 秒。超时后再次操作会重新显示警告。**以控制台输出为准，不连续反复点击。**
-3. 只有看到「boot 写入和读回一致」且模块执行成功，才手动重启。进入 MIUI 后确认 `uname -r` 显示 `4.14.190-perf-mi9ds`，再检查 Magisk、Wi-Fi、相机、移动数据和容器。进入桌面本身无法证明换核成功。
+3. 只有看到`boot 写入和读回一致，尚未重启。`且模块执行成功，才手动重启。进入 MIUI 后确认 `uname -r` 显示 `4.14.190-perf-mi9ds`，再检查 Magisk、Wi-Fi、相机、移动数据和容器。进入桌面本身无法证明换核成功。
 
 ## 把备份留到电脑
 
 模块将原有的完整 boot 和校验记录存放在 `/data/adb/mi9-cepheus-rc1/`，独立于模块目录。**这是本人安装前已含 Magisk 的 boot。** 它与未修补的原厂镜像不同，请私下保留这两种文件。
 
 - **自行复制**　使用自己信任、已有 root 权限的文件管理器，把 `boot-before.img` 和 `ready.sha256` 安全复制到电脑。前者应为 `134217728` 字节，SHA-256 必须等于后者中 `boot-before.img` 那一行的值。`candidate.img` 仅为预计写入内容的摘要，没有同名文件需要寻找。
-- **Windows 可选工具**　使用 [Android 官方 Platform-Tools](https://developer.android.com/tools/releases/platform-tools) 和单独下载的 [BackupOnly.ps1](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/BackupOnly.ps1)。仅通过 USB 连接这一台手机，允许本次 USB 调试及受信电脑的 shell 申请 root。打开 PowerShell，切换到脚本所在目录，将示例里的两个路径换成本机已有路径。备份目标选本地私有、不同步的目录，留出至少 1.5 GiB。系统不允许运行脚本时使用自行复制方式。
+- **Windows 可选工具**　使用 [Android 官方 Platform-Tools](https://developer.android.com/tools/releases/platform-tools) 和单独下载的 [BackupOnly.ps1](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/BackupOnly.ps1)。先对照 [RC1 校验清单](../releases/v1.0.0-rc1/SHA256SUMS) 核实脚本的 SHA-256。仅通过 USB 连接这一台手机，允许本次 USB 调试及受信电脑的 shell 申请 root。打开 PowerShell，切换到脚本所在目录，将示例里的两个路径换成本机已有路径。备份目标选本地私有、不同步的目录，留出至少 1.5 GiB。系统不允许运行脚本时使用自行复制方式。
 
 ```powershell
 .\BackupOnly.ps1 -AdbPath 'C:\platform-tools\adb.exe' -Directory 'D:\PrivateBackups'
@@ -61,8 +61,8 @@
 | 看到的情况 | 怎么处理 |
 | --- | --- |
 | 预检失败或第一次操作后不想继续 | 停止点击。确认从未进入写入阶段后，可以在 Magisk 移除模块。原有备份保留 |
-| 写入失败，提示已恢复且读回确认 | 停止重试，保存控制台信息。先确认备份和恢复条件 |
-| 提示恢复未验证、异常中断或没有成功结果 | **不要普通重启或反复尝试。** 保持供电，保留外部备份并准备 USB Fastboot 恢复 |
+| `写入失败。已恢复原 boot 并读回确认。` | 停止重试，保存控制台信息。先确认备份和恢复条件 |
+| `危险：恢复未验证。`、`读回一致但关闭异常。`、异常中断或没有成功结果 | **不要普通重启或反复尝试。** 保持供电，保留外部备份并准备 USB Fastboot 恢复 |
 | 换核后不能开机，或想退回原内核 | 使用已验证的本机 `boot-before.img`。进入 Bootloader Fastboot，在电脑上核实产品代号为 `cepheus`，核对备份 SHA-256 后，仅将这份完整备份恢复到本机的 `boot` 分区。无法确认机型、备份或设备状态时停止操作 |
 
 **卸载模块不会还原内核。** 写入后安装器会阻止重复执行。不要自行清除事务记录，勿把 ZIP 或 `Image-dtb` 当作分区镜像。不要为此擦除数据、写入其他分区或重新锁定 Bootloader。

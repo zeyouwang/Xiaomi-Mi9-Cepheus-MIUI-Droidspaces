@@ -40,7 +40,7 @@ Magisk アプリだけを入れても条件は満たせません。未導入な�
 保存場所はモジュール本体とは別の `/data/adb/mi9-cepheus-rc1/` です。ここにあるのは **この端末で導入直前まで使っていた Magisk 適用済み boot** です。未加工の純正イメージも別に保管してください。
 
 - **手動**　信頼できる root 対応のファイルマネージャーで `boot-before.img` と `ready.sha256` を PC にコピーします。イメージは `134217728` バイトで、SHA-256 が `ready.sha256` の `boot-before.img` 行と一致する必要があります。`candidate.img` は書き込み予定の内容のハッシュを示す項目です。同名のファイルはありません。
-- **Windows 用スクリプト（任意）**　[Android 公式 Platform-Tools](https://developer.android.com/tools/releases/platform-tools) と [BackupOnly.ps1](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/BackupOnly.ps1) を使用します。対象の 1 台だけを USB で接続し、信頼する PC に限り USB デバッグとシェルの root 要求を許可します。PowerShell でスクリプトのあるフォルダーに移動し、次の 2 つのパスを実在するものに置き換えます。同期されない非公開のローカルフォルダーに 1.5 GiB 以上の空きを確保してください。署名のないスクリプトの実行が制限されている場合は手動でコピーします。
+- **Windows 用スクリプト（任意）**　[Android 公式 Platform-Tools](https://developer.android.com/tools/releases/platform-tools) と [BackupOnly.ps1](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/BackupOnly.ps1) を使用します。実行前にスクリプトの SHA-256 を [RC1 の照合表](../../../releases/v1.0.0-rc1/SHA256SUMS)と照らし合わせてください。対象の 1 台だけを USB で接続し、信頼する PC に限り USB デバッグとシェルの root 要求を許可します。PowerShell でスクリプトのあるフォルダーに移動し、次の 2 つのパスを実在するものに置き換えます。同期されない非公開のローカルフォルダーに 1.5 GiB 以上の空きを確保してください。署名のないスクリプトの実行が制限されている場合は手動でコピーします。
 
 ```powershell
 .\BackupOnly.ps1 -AdbPath 'C:\platform-tools\adb.exe' -Directory 'D:\PrivateBackups'
@@ -52,9 +52,9 @@ Magisk アプリだけを入れても条件は満たせません。未導入な�
 
 ## 3. 「操作」ボタンの意味
 
-1. 起動完了後に Magisk のモジュール画面で `小米 9 RC1 内核`（Mi 9 RC1 カーネル）を探します。最初の「操作」（Action）は確認処理を行い、警告を表示して今回の起動セッションに確認状態を記録します。
+1. 起動完了後に Magisk のモジュール画面で `小米 9 RC1 内核`（Mi 9 RC1 カーネル）を探します。最初の「操作」（Action）は確認処理を行い、警告を表示して今回の起動セッションに確認状態を記録します。`尚未刷写。再次操作将直接修改 boot 分区` は未書き込みで、次の操作で boot が変更されるという警告です。
 2. PC 上に検証済みのバックアップがあり、自力で復旧でき、書き込む意思がある場合だけ、警告が出てから **3～90 秒以内** にもう一度押します。再確認に合格すると直ちに boot に書き込みます。電源を維持し、終了や再起動をしないでください。取り消す場合は操作せず 90 秒を超えるまで待ちます。次回は再び警告が表示されます。連打しないでください。
-3. `boot 写入和读回一致`（書き込みと読み戻しが一致）とモジュールの正常終了を両方確認したときだけ、手動で再起動します。MIUI で `uname -r` が `4.14.190-perf-mi9ds` であることを確認し、Magisk、Wi-Fi、カメラ、モバイルデータ、コンテナを点検します。ホーム画面が開いただけでは切り替わったと判断できません。
+3. `boot 写入和读回一致，尚未重启。`（書き込みと読み戻しが一致、再起動は未実行）とモジュールの正常終了を両方確認したときだけ、手動で再起動します。MIUI で `uname -r` が `4.14.190-perf-mi9ds` であることを確認し、Magisk、Wi-Fi、カメラ、モバイルデータ、コンテナを点検します。ホーム画面が開いただけでは切り替わったと判断できません。
 
 ## 失敗時の復旧
 

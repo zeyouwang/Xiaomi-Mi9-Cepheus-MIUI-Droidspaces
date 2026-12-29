@@ -1,8 +1,18 @@
 # 日本語の全ガイド
 
+<p align="center">
+  <a href="../en/INDEX.md">English</a> ·
+  <a href="../zh/INDEX.md">简体中文</a> ·
+  <a href="../tr/INDEX.md">Türkçe</a> ·
+  <strong>日本語</strong> ·
+  <a href="../id/INDEX.md">Bahasa Indonesia</a> ·
+  <a href="../pt-BR/INDEX.md">Português</a> ·
+  <a href="../fr/INDEX.md">Français</a>
+</p>
+
 [日本語トップ](../README.ja.md)
 
-各ページから一覧に戻れます。コマンド、ファイル名、端末の出力と上流のライセンス原文は、照合できるよう元の表記を残しています。中国語の表示は端末との照合用です。RC1 の添付ファイルと外部サイトは原文のままです。
+各ページから一覧に戻れます。コマンド、ファイル名、上流のライセンスは元の表記を残しています。中国語の表示は端末との照合用です。RC1 の添付ファイルと外部サイトは原文のままです。
 
 ## 導入と復旧
 
