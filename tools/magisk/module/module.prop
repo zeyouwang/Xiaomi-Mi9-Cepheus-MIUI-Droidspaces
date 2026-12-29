@@ -1,0 +1,6 @@
+id=mi9_cepheus_rc1
+name=小米 9 RC1 内核｜操作两次会写 boot
+version=4.14.190-perf-mi9ds-rc1-r2
+versionCode=2
+author=cepheus MIUI project
+description=仅国行 V12.5.6.0.RFACNXM 原厂内核 + Magisk 31.1。安装只备份，重启后请先外存备份。3 至 90 秒内两次点操作将写入 boot。卸载不回滚。实验版。

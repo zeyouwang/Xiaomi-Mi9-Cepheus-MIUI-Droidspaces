@@ -1,0 +1,9 @@
+小米 9 (cepheus) MIUI V12.5.6.0.RFACNXM | Magisk 31.1 | RC1 | ARM64
+安装器修订 2。适用原厂内核 4.14.180-perf-gb24d113，目标内核 4.14.190-perf-mi9ds。
+安装仅校验并备份。模块启用后，3 至 90 秒内第二次主动点“操作”才会写 boot。
+不自动重启。非系统 OTA。卸载模块不会撤销对 boot 的写入。
+本包只含公开内核和安装工具，不含原厂镜像、个人 ramdisk、Magisk 本体或密钥。
+配套完整内核源码见 Mi9-Cepheus-RC1-Developer.zip 内的源码归档。
+原始归档 SHA-256    8ec83cef7fde48349429cec63497af44153bcede375186e51c44482ac67e81a2
+安装器源码见 Mi9-Cepheus-RC1-Installer-Source.zip。第三方许可见 licenses。
+发布候选版尚未通过真机安装和启动测试。请同时阅读随附 README.md。

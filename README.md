@@ -1,0 +1,70 @@
+# 小米 9 上的 Debian · 保留 MIUI
+
+**Xiaomi Mi 9 (cepheus) · MIUI 12.5 · Droidspaces · Debian ARM64**
+
+小米 9 照常启动 MIUI，Debian 在后台运行。在电脑上用 SSH 管理服务，通过 VNC 打开中文 XFCE 桌面。这个仓库记录了内核适配、开机驱动加载和容器部署的完整过程，并提供配套源码、补丁与工具。
+
+[下载 RC1](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/tag/v1.0.0-rc1) · [安装与恢复](docs/MAGISK.md) · [本机编译](source/docs/BUILD.md) · [实机开发笔记](notes/README.md) · [验证记录](docs/STATUS.md)
+
+> [!WARNING]
+> **RC1 是实验版本。** 原型机上运行过 Debian、Docker 和使用 Adreno 640 的 OpenGL 应用。本次分发的内核与安装器只完成了电脑端验证，尚未在真机上验证启动和恢复。写入 boot 有无法开机的风险。已经换过内核、缺少可核对的外部备份或没有 USB Fastboot 恢复条件时，请勿写入。
+>
+> **Experimental build for the Chinese Mi 9 only.** The RC1 installer writes the boot partition after confirmation. The exact release has not been boot-tested on a physical phone. Keep a verified off-device backup.
+
+## 先选入口
+
+| 我想做什么 | 下载或打开 | 第一步 |
+| --- | --- | --- |
+| 普通用户 · 手机端安装 | [Magisk 直装 ZIP · 20.70 MiB](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Magisk.zip) | [核对手机、备份与恢复](docs/MAGISK.md)。只选这个原样 ZIP，无需自己提供 boot |
+| 开发者 · 离线编译或修改 | [开发版 ZIP · 212.45 MiB](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Developer.zip) | 解压外层 ZIP，保留内层源码归档，进入开发版目录运行 `bash build.sh check` |
+| 已能启动 Droidspaces | [Debian 部署指南](source/docs/DEPLOY.md) · [桌面与 GPU 笔记](notes/docs/debian-notes.md) | 可直接从容器环境与服务检查开始 |
+| 想在电脑上生成个人镜像 | [Windows 预编译包 · 20.71 MiB](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Prebuilt.zip) | [使用个人 Magisk 模板](docs/WINDOWS.md)。此包不在手机上安装 |
+
+[发布文件校验清单](releases/v1.0.0-rc1/SHA256SUMS) · [安装器源码 ZIP](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Installer-Source.zip) · [Windows 可选备份导出工具](tools/magisk/BackupOnly.ps1) · [校验下载文件和工具对应表](tools/README.md)
+
+## 直装包支持范围
+
+| 条件 | 要求 |
+| --- | --- |
+| 手机 | 小米 9 标准版 `cepheus`，骁龙 855。9 SE 和 9 Pro 5G 不适用 |
+| 固件 | 国行 MIUI `V12.5.6.0.RFACNXM`，Android 11，ARM64，已解锁 Bootloader |
+| 起点 | 原厂内核 `4.14.180-perf-gb24d113`，正式版 Magisk 31.1 已正常工作 |
+| 结果 | RC1 内核 `4.14.190-perf-mi9ds`，保留本机 Magisk ramdisk 和 MIUI |
+| 不随包提供 | MIUI 固件、个人 boot、Magisk 应用、Droidspaces、Debian 根文件系统及第三方 APK |
+
+在 Magisk 模块页选择直装包时只预检并备份。先把备份复制到电脑并核验，正常重启以激活模块。首次点「操作」会显示警告。3 至 90 秒内再次点击会写入 boot。**移除模块不会恢复原内核。** 写入前请读完[完整步骤](docs/MAGISK.md)。已在用定制内核的原型机无需重复安装。
+
+## 从 Git 仓库构建
+
+参考系统为 Ubuntu 22.04 x86_64 或 WSL 2，Clang / LLD 14，Python 3.10+。先按[构建环境说明](source/docs/BUILD.md)安装工具，预留至少 12 GiB。请在 Linux 文件系统中克隆。内核含有 Windows 保留文件名（例如 `aux.c`）以及符号链接，直接检出到 NTFS 可能失败。WSL 2 用户请在 Linux 家目录中运行下方命令。私有仓库需要有权限的 GitHub 账号。
+
+```bash
+cd "$HOME"
+git clone --branch v1.0.0-rc1 --depth 1 https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces.git mi9-rc1
+cd mi9-rc1
+bash build.sh check
+JOBS=6 OUT="$HOME/mi9-rc1-out" bash build.sh
+```
+
+`check` 会核对源码清单、链接、执行位与依赖。完整构建会编译内核和独立 WLAN，生成驱动卷，再次链接并用模拟 ramdisk 测试封装。全程不连接手机。默认输出目录为 `$HOME/mi9-rc1-out`，必须尚不存在。自行修改源码后，改用新的 `OUT` 并运行 `bash build.sh edited`。
+
+输出目录下的 `dist/Image-dtb` 只是内核组件，缺少 Android 启动头和个人 ramdisk，**禁止直接刷入**。可以先阅读 `dist/build.json` 与 `dist/SHA256SUMS`。开发版 ZIP 自带独立入口，支持 `check`、`extract`、`edited` 和完整构建。GitHub 自动生成的 Source code ZIP 不等同于开发版。
+
+## 工程导航
+
+| 位置 | 内容 |
+| --- | --- |
+| [内核](source/kernel/) · [WLAN](source/wlan/) | 已应用移植改动的内核和独立 Wi-Fi 驱动源码 |
+| [配置](source/configs/cepheus.config) · [六组补丁](source/patches/series) | 容器、音频、显示、模块卷和平台适配。补丁已合入，不要重复应用 |
+| [构建脚本](source/scripts/build.sh) · [驱动卷生成器](source/scripts/volume.py) | 编译、模块符号核对、早期驱动卷和设备树检查 |
+| [部署工具](source/deploy/) · [SSH 示例](source/deploy/ssh-config.example) | Debian 桌面服务、VNC、SSH 转发和 GPU 检查 |
+| [Magisk 安装器](tools/magisk/) · [Windows 工具](tools/windows/) · [Python 入口](tools/portable/) | 查看各发布包的实现和重建方式 |
+| [工程复盘](notes/README.md) · [核对清单](notes/docs/validation.md) | 从原厂模块不兼容到解决 MIUI 启动提示，再到容器和桌面验收 |
+
+原系统与容器共用内核。为了保留 MIUI 的驱动加载顺序，项目把同一轮构建的 34 个模块和 4 个索引装入只读卷。WLAN 保持模块化。为兼顾 Android 兼容矩阵和容器，保留 IPC 命名空间与 POSIX 消息队列，关闭 System V IPC。依赖 System V IPC 的应用须另行评估。
+
+## 许可和反馈
+
+见[上游版本、补丁来源和许可](source/docs/SOURCES.md)、[内核 COPYING](source/kernel/COPYING) 与[安装器第三方许可](tools/magisk/licenses/)。保留各组件原有授权与署名，新增独立工具和文档的对外许可尚待确认。
+
+反馈时请提供设备代号、固件、内核版本、软件版本、执行阶段和必要的脱敏错误摘要。请保留个人启动镜像、日志原件、口令、私钥和设备标识在本地。
