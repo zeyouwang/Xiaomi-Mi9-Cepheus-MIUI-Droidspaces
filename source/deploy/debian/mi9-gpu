@@ -1,0 +1,19 @@
+#!/bin/sh
+# Run one command on the same XFCE display from a mi9 SSH session.
+set -eu
+test "$(id -u)" -ne 0 || { echo "Use the desktop account." >&2; exit 1; }
+test -r /run/mi9-desktop/xauth || { echo "Start mi9-desktop first." >&2; exit 1; }
+export DISPLAY=:1 XAUTHORITY=/run/mi9-desktop/xauth XDG_RUNTIME_DIR=/run/mi9-desktop
+case "$(basename "$0")" in
+    mi9-software)
+        unset MESA_LOADER_DRIVER_OVERRIDE LIBGL_KOPPER_DRI2 VK_DRIVER_FILES MESA_VK_WSI_DEBUG
+        export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
+        ;;
+    *)
+        test -w /dev/kgsl-3d0 || { echo "No GPU access" >&2; exit 1; }
+        unset LIBGL_ALWAYS_SOFTWARE
+        . /usr/local/lib/mi9-gpu-env
+        ;;
+esac
+if [ "$#" -eq 0 ]; then set -- glxinfo -B; fi
+exec "$@"

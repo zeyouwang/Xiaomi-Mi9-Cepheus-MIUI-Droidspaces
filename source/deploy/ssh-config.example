@@ -1,0 +1,9 @@
+Host mi9-lab
+    HostName PHONE_LAN_IP
+    User LINUX_USER
+    Port 2222
+    IdentityFile ~/.ssh/mi9_lab_ed25519
+    IdentitiesOnly yes
+    PreferredAuthentications publickey
+    ExitOnForwardFailure yes
+    LocalForward 127.0.0.1:15901 127.0.0.1:5901

@@ -1,0 +1,7 @@
+# Preserve every byte of the checked and versioned upstream tree.
+* -text
+/README.md text eol=lf
+/build.sh text eol=lf
+/docs/**/*.md text eol=lf
+/notes/**/*.md text eol=lf
+/tools/magisk/deps/*.deb binary

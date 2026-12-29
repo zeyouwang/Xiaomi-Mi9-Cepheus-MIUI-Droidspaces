@@ -1,0 +1,376 @@
+{
+  "audio_apr.ko": {
+    "object": "techpack/audio/ipc/apr_dlkm.ko",
+    "name": "apr_dlkm",
+    "imports": 50,
+    "depends": [
+      "q6_notifier_dlkm"
+    ],
+    "load_after": [
+      "audio_q6_notifier.ko",
+      "audio_q6_pdr.ko"
+    ]
+  },
+  "audio_wglink.ko": {
+    "object": "techpack/audio/ipc/wglink_dlkm.ko",
+    "name": "wglink_dlkm",
+    "imports": 53,
+    "depends": [],
+    "load_after": []
+  },
+  "audio_q6_pdr.ko": {
+    "object": "techpack/audio/dsp/q6_pdr_dlkm.ko",
+    "name": "q6_pdr_dlkm",
+    "imports": 11,
+    "depends": [],
+    "load_after": []
+  },
+  "audio_q6_notifier.ko": {
+    "object": "techpack/audio/dsp/q6_notifier_dlkm.ko",
+    "name": "q6_notifier_dlkm",
+    "imports": 25,
+    "depends": [
+      "q6_pdr_dlkm"
+    ],
+    "load_after": [
+      "audio_q6_pdr.ko"
+    ]
+  },
+  "audio_adsp_loader.ko": {
+    "object": "techpack/audio/dsp/adsp_loader_dlkm.ko",
+    "name": "adsp_loader_dlkm",
+    "imports": 28,
+    "depends": [
+      "apr_dlkm"
+    ],
+    "load_after": [
+      "audio_apr.ko",
+      "audio_q6_notifier.ko",
+      "audio_q6_pdr.ko"
+    ]
+  },
+  "audio_q6.ko": {
+    "object": "techpack/audio/dsp/q6_dlkm.ko",
+    "name": "q6_dlkm",
+    "imports": 160,
+    "depends": [
+      "apr_dlkm",
+      "q6_notifier_dlkm"
+    ],
+    "load_after": [
+      "audio_apr.ko",
+      "audio_q6_notifier.ko",
+      "audio_q6_pdr.ko"
+    ]
+  },
+  "audio_usf.ko": {
+    "object": "techpack/audio/dsp/usf_dlkm.ko",
+    "name": "usf_dlkm",
+    "imports": 56,
+    "depends": [
+      "apr_dlkm",
+      "q6_dlkm"
+    ],
+    "load_after": [
+      "audio_q6.ko",
+      "audio_apr.ko",
+      "audio_q6_notifier.ko",
+      "audio_q6_pdr.ko"
+    ]
+  },
+  "audio_pinctrl_wcd.ko": {
+    "object": "techpack/audio/soc/pinctrl_wcd_dlkm.ko",
+    "name": "pinctrl_wcd_dlkm",
+    "imports": 23,
+    "depends": [],
+    "load_after": []
+  },
+  "audio_swr.ko": {
+    "object": "techpack/audio/soc/swr_dlkm.ko",
+    "name": "swr_dlkm",
+    "imports": 41,
+    "depends": [],
+    "load_after": []
+  },
+  "audio_wcd_core.ko": {
+    "object": "techpack/audio/asoc/codecs/wcd_core_dlkm.ko",
+    "name": "wcd_core_dlkm",
+    "imports": 131,
+    "depends": [],
+    "load_after": []
+  },
+  "audio_swr_ctrl.ko": {
+    "object": "techpack/audio/soc/swr_ctrl_dlkm.ko",
+    "name": "swr_ctrl_dlkm",
+    "imports": 58,
+    "depends": [
+      "q6_dlkm",
+      "swr_dlkm"
+    ],
+    "load_after": [
+      "audio_swr.ko",
+      "audio_q6.ko",
+      "audio_apr.ko",
+      "audio_q6_notifier.ko",
+      "audio_q6_pdr.ko"
+    ]
+  },
+  "audio_wsa881x.ko": {
+    "object": "techpack/audio/asoc/codecs/wsa881x_dlkm.ko",
+    "name": "wsa881x_dlkm",
+    "imports": 79,
+    "depends": [
+      "swr_dlkm",
+      "wcd_core_dlkm"
+    ],
+    "load_after": [
+      "audio_swr.ko",
+      "audio_wcd_core.ko"
+    ]
+  },
+  "audio_platform.ko": {
+    "object": "techpack/audio/asoc/platform_dlkm.ko",
+    "name": "platform_dlkm",
+    "imports": 381,
+    "depends": [
+      "apr_dlkm",
+      "q6_dlkm"
+    ],
+    "load_after": [
+      "audio_q6.ko",
+      "audio_apr.ko",
+      "audio_q6_notifier.ko",
+      "audio_q6_pdr.ko"
+    ]
+  },
+  "audio_hdmi.ko": {
+    "object": "techpack/audio/asoc/codecs/hdmi_dlkm.ko",
+    "name": "hdmi_dlkm",
+    "imports": 24,
+    "depends": [],
+    "load_after": []
+  },
+  "audio_stub.ko": {
+    "object": "techpack/audio/asoc/codecs/stub_dlkm.ko",
+    "name": "stub_dlkm",
+    "imports": 6,
+    "depends": [],
+    "load_after": []
+  },
+  "audio_wcd9xxx.ko": {
+    "object": "techpack/audio/asoc/codecs/wcd9xxx_dlkm.ko",
+    "name": "wcd9xxx_dlkm",
+    "imports": 84,
+    "depends": [
+      "q6_dlkm",
+      "wcd_core_dlkm"
+    ],
+    "load_after": [
+      "audio_wcd_core.ko",
+      "audio_q6.ko",
+      "audio_apr.ko",
+      "audio_q6_notifier.ko",
+      "audio_q6_pdr.ko"
+    ]
+  },
+  "audio_mbhc.ko": {
+    "object": "techpack/audio/asoc/codecs/mbhc_dlkm.ko",
+    "name": "mbhc_dlkm",
+    "imports": 48,
+    "depends": [
+      "wcd_core_dlkm"
+    ],
+    "load_after": [
+      "audio_wcd_core.ko"
+    ]
+  },
+  "audio_wcd934x.ko": {
+    "object": "techpack/audio/asoc/codecs/wcd934x/wcd934x_dlkm.ko",
+    "name": "wcd934x_dlkm",
+    "imports": 197,
+    "depends": [
+      "apr_dlkm",
+      "mbhc_dlkm",
+      "swr_ctrl_dlkm",
+      "wcd9xxx_dlkm",
+      "wcd_core_dlkm"
+    ],
+    "load_after": [
+      "audio_mbhc.ko",
+      "audio_swr_ctrl.ko",
+      "audio_swr.ko",
+      "audio_wcd9xxx.ko",
+      "audio_wcd_core.ko",
+      "audio_q6.ko",
+      "audio_apr.ko",
+      "audio_q6_notifier.ko",
+      "audio_q6_pdr.ko"
+    ]
+  },
+  "audio_wcd9360.ko": {
+    "object": "techpack/audio/asoc/codecs/wcd9360/wcd9360_dlkm.ko",
+    "name": "wcd9360_dlkm",
+    "imports": 170,
+    "depends": [
+      "swr_ctrl_dlkm",
+      "wcd9xxx_dlkm",
+      "wcd_core_dlkm"
+    ],
+    "load_after": [
+      "audio_swr_ctrl.ko",
+      "audio_swr.ko",
+      "audio_wcd9xxx.ko",
+      "audio_wcd_core.ko",
+      "audio_q6.ko",
+      "audio_apr.ko",
+      "audio_q6_notifier.ko",
+      "audio_q6_pdr.ko"
+    ]
+  },
+  "audio_wcd_spi.ko": {
+    "object": "techpack/audio/asoc/codecs/wcd_spi_dlkm.ko",
+    "name": "wcd_spi_dlkm",
+    "imports": 51,
+    "depends": [],
+    "load_after": []
+  },
+  "audio_native.ko": {
+    "object": "techpack/audio/dsp/codecs/native_dlkm.ko",
+    "name": "native_dlkm",
+    "imports": 96,
+    "depends": [
+      "platform_dlkm",
+      "q6_dlkm"
+    ],
+    "load_after": [
+      "audio_platform.ko",
+      "audio_q6.ko",
+      "audio_apr.ko",
+      "audio_q6_notifier.ko",
+      "audio_q6_pdr.ko"
+    ]
+  },
+  "audio_machine_msmnile.ko": {
+    "object": "techpack/audio/asoc/machine_dlkm.ko",
+    "name": "machine_dlkm",
+    "imports": 103,
+    "depends": [
+      "apr_dlkm",
+      "q6_dlkm",
+      "q6_notifier_dlkm",
+      "wcd934x_dlkm",
+      "wcd9360_dlkm",
+      "wcd_core_dlkm",
+      "wsa881x_dlkm"
+    ],
+    "load_after": [
+      "audio_wcd934x.ko",
+      "audio_mbhc.ko",
+      "audio_wsa881x.ko",
+      "audio_wcd9360.ko",
+      "audio_swr_ctrl.ko",
+      "audio_swr.ko",
+      "audio_wcd9xxx.ko",
+      "audio_wcd_core.ko",
+      "audio_q6.ko",
+      "audio_apr.ko",
+      "audio_q6_notifier.ko",
+      "audio_q6_pdr.ko"
+    ]
+  },
+  "audio_tas2557.ko": {
+    "object": "techpack/audio/asoc/codecs/tas2557/tas2557_dlkm.ko",
+    "name": "tas2557_dlkm",
+    "imports": 79,
+    "depends": [],
+    "load_after": []
+  },
+  "audio_tas256x.ko": {
+    "object": "techpack/audio/asoc/codecs/tas256x/tas256x_dlkm.ko",
+    "name": "tas256x_dlkm",
+    "imports": 60,
+    "depends": [],
+    "load_after": [
+      "audio_q6.ko",
+      "audio_apr.ko",
+      "audio_q6_notifier.ko",
+      "audio_q6_pdr.ko"
+    ]
+  },
+  "audio_cs35l41.ko": {
+    "object": "techpack/audio/asoc/codecs/cs35l41/cs35l41_dlkm.ko",
+    "name": "cs35l41_dlkm",
+    "imports": 106,
+    "depends": [],
+    "load_after": []
+  },
+  "audio_tfa98xx.ko": {
+    "object": "techpack/audio/asoc/codecs/tfa98xx/tfa98xx_dlkm.ko",
+    "name": "tfa98xx_dlkm",
+    "imports": 99,
+    "depends": [],
+    "load_after": []
+  },
+  "mpq-adapter.ko": {
+    "object": "drivers/media/platform/msm/dvb/adapter/mpq-adapter.ko",
+    "name": "mpq_adapter",
+    "imports": 30,
+    "depends": [],
+    "load_after": []
+  },
+  "mpq-dmx-hw-plugin.ko": {
+    "object": "drivers/media/platform/msm/dvb/demux/mpq-dmx-hw-plugin.ko",
+    "name": "mpq_dmx_hw_plugin",
+    "imports": 105,
+    "depends": [
+      "mpq-adapter",
+      "tspp"
+    ],
+    "load_after": [
+      "mpq-adapter.ko",
+      "tspp.ko"
+    ]
+  },
+  "tspp.ko": {
+    "object": "drivers/media/platform/msm/broadcast/tspp.ko",
+    "name": "tspp",
+    "imports": 105,
+    "depends": [],
+    "load_after": []
+  },
+  "exfat.ko": {
+    "object": "fs/exfat/exfat.ko",
+    "name": "exfat",
+    "imports": 149,
+    "depends": [],
+    "load_after": []
+  },
+  "qca_cld3_wlan.ko": {
+    "object": "qcacld-3.0/wlan.ko",
+    "name": "wlan",
+    "imports": 429,
+    "depends": [],
+    "load_after": []
+  },
+  "rmnet_shs.ko": {
+    "object": "techpack/data/drivers/rmnet/shs/rmnet_shs.ko",
+    "name": "rmnet_shs",
+    "imports": 109,
+    "depends": [],
+    "load_after": []
+  },
+  "rmnet_perf.ko": {
+    "object": "techpack/data/drivers/rmnet/perf/rmnet_perf.ko",
+    "name": "rmnet_perf",
+    "imports": 62,
+    "depends": [],
+    "load_after": []
+  },
+  "rdbg.ko": {
+    "object": "drivers/char/rdbg.ko",
+    "name": "rdbg",
+    "imports": 35,
+    "depends": [],
+    "load_after": []
+  }
+}

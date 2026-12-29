@@ -1,0 +1,165 @@
+diff --git a/arch/arm64/boot/Makefile b/arch/arm64/boot/Makefile
+index 7e1ba2a..5800f57 100644
+--- a/arch/arm64/boot/Makefile
++++ b/arch/arm64/boot/Makefile
+@@ -27,6 +27,9 @@ else
+ DTB_LIST := $(dtb-y)
+ endif
+ DTB_OBJS := $(shell find $(obj)/dts/ -name \*.dtb)
++ifeq ($(CONFIG_MACH_XIAOMI_CEPHEUS),y)
++DTB_OBJS := $(addprefix $(obj)/dts/qcom/,sm8150p.dtb sm8150.dtb sm8150p-v2.dtb sm8150-v2.dtb)
++endif
+ 
+ DTBO_OBJS := $(shell find $(obj)/dts/ -name \*.dtbo)
+ 
+diff --git a/arch/arm64/kernel/vmlinux.lds.S b/arch/arm64/kernel/vmlinux.lds.S
+index 0b6d211..fdd6ea8 100644
+--- a/arch/arm64/kernel/vmlinux.lds.S
++++ b/arch/arm64/kernel/vmlinux.lds.S
+@@ -229,7 +229,10 @@ SECTIONS
+ 	__pecoff_data_rawsize = ABSOLUTE(. - __initdata_begin);
+ 	_edata = .;
+ 
++#undef BSS_FIRST_SECTIONS
++#define BSS_FIRST_SECTIONS RTIC_BSS
+ 	BSS_SECTION(0, 0, 0)
++#undef BSS_FIRST_SECTIONS
+ 
+ 	. = ALIGN(PAGE_SIZE);
+ 	idmap_pg_dir = .;
+@@ -254,10 +257,9 @@ SECTIONS
+ 
+ 	HEAD_SYMBOLS
+ 
+-	.bss : {			/* bss segment		*/
+-         RTIC_BSS
+-	}
+ }
++ASSERT(__bss_rtic_start >= __bss_start && __bss_rtic_end <= __bss_stop,
++       "RTIC data outside the kernel BSS")
+ 
+ /*
+  * The HYP init code and ID map text can't be longer than a page each,
+diff --git a/kernel/Makefile b/kernel/Makefile
+index 31ec02d..cdca062 100644
+--- a/kernel/Makefile
++++ b/kernel/Makefile
+@@ -121,13 +121,7 @@ $(obj)/configs.o: $(obj)/config_data.h
+ 
+ targets += config_data.gz
+ 
+-ifneq ($(CONFIG_MACH_XIAOMI_CEPHEUS),y)
+-$(obj)/config_data.gz: arch/arm64/configs/cepheus_stock_defconfig FORCE
+-endif
+-
+-ifneq ($(CONFIG_MACH_XIAOMI_RAPHAEL),y)
+-$(obj)/config_data.gz: arch/arm64/configs/raphael_stock_defconfig FORCE
+-endif
++$(obj)/config_data.gz: $(KCONFIG_CONFIG) FORCE
+ 	$(call if_changed,gzip)
+ 
+       filechk_ikconfiggz = (echo "static const char kernel_config_data[] __used = MAGIC_START"; cat $< | scripts/basic/bin2c; echo "MAGIC_END;")
+diff --git a/kernel/gen_kheaders.sh b/kernel/gen_kheaders.sh
+index 9ff4498..b9aee71 100755
+--- a/kernel/gen_kheaders.sh
++++ b/kernel/gen_kheaders.sh
+@@ -38,7 +38,7 @@ obj_files_md5="$(find $dir_list -name "*.h"			   |
+ 		grep -v "include/generated/autoconf.h"		   |
+ 		xargs ls -l | md5sum | cut -d ' ' -f1)"
+ # Any changes to this script will also cause a rebuild of the archive.
+-this_file_md5="$(ls -l $sfile | md5sum | cut -d ' ' -f1)"
++this_file_md5="$( { sha256sum "$sfile" include/generated/autoconf.h; echo "$KBUILD_BUILD_TIMESTAMP"; } | sha256sum | cut -d ' ' -f1)"
+ if [ -f $tarfile ]; then tarfile_md5="$(md5sum $tarfile | cut -d ' ' -f1)"; fi
+ if [ -f kernel/kheaders.md5 ] &&
+ 	[ "$(cat kernel/kheaders.md5|head -1)" == "$src_files_md5" ] &&
+@@ -57,21 +57,22 @@ mkdir $cpio_dir
+ 
+ pushd $srctree > /dev/null
+ for f in $dir_list;
+-	do find "$f" -name "*.h";
++	do find "$f" -name "*.h" ! \( -path 'include/config/*.h' -type f -empty \);
+ done | cpio --quiet -pd $cpio_dir
+ popd > /dev/null
+ 
+ # The second CPIO can complain if files already exist which can
+ # happen with out of tree builds. Just silence CPIO for now.
+ for f in $dir_list;
+-	do find "$f" -name "*.h";
++	do find "$f" -name "*.h" ! \( -path 'include/config/*.h' -type f -empty \);
+ done | cpio --quiet -pd $cpio_dir >/dev/null 2>&1
+ 
+ # Remove comments except SDPX lines
+ find $cpio_dir -type f -print0 |
+ 	xargs -0 -P8 -n1 perl -pi -e 'BEGIN {undef $/;}; s/\/\*((?!SPDX).)*?\*\///smg;'
+ 
+-tar -Jcf $tarfile -C $cpio_dir/ . > /dev/null
++tar --sort=name --mtime="$KBUILD_BUILD_TIMESTAMP" --owner=0 --group=0 --numeric-owner \
++	-Jcf "$tarfile" -C "$cpio_dir/" . > /dev/null
+ 
+ echo "$src_files_md5" >  kernel/kheaders.md5
+ echo "$obj_files_md5" >> kernel/kheaders.md5
+diff --git a/scripts/Makefile.lib b/scripts/Makefile.lib
+index e1bea11..449c556 100644
+--- a/scripts/Makefile.lib
++++ b/scripts/Makefile.lib
+@@ -326,7 +326,7 @@ dtc-tmp = $(subst $(comma),_,$(dot-target).dts.tmp)
+ # mkdtimg
+ #----------------------------------------------------------------------------
+ quiet_cmd_mkdtimg = DTBOIMG $@
+-cmd_mkdtimg = python2 $(srctree)/scripts/ufdt/libufdt/utils/src/mkdtboimg.py create $@ --page_size=4096 $(filter-out FORCE,$^)
++cmd_mkdtimg = $(PYTHON) $(srctree)/scripts/ufdt/libufdt/utils/src/mkdtboimg.py create $@ --page_size=4096 $(filter-out FORCE,$^)
+ 
+ # cat
+ # ---------------------------------------------------------------------------
+diff --git a/scripts/dtc-aosp/dtc/dtc-lexer.l b/scripts/dtc-aosp/dtc/dtc-lexer.l
+index 13f4b06..c695e40 100644
+--- a/scripts/dtc-aosp/dtc/dtc-lexer.l
++++ b/scripts/dtc-aosp/dtc/dtc-lexer.l
+@@ -38,7 +38,6 @@ LINECOMMENT	"//".*\n
+ #include "srcpos.h"
+ #include "dtc-parser.h"
+ 
+-YYLTYPE yylloc;
+ extern bool treesource_error;
+ 
+ /* CAUTION: this will stop working if we ever use yyless() or yyunput() */
+diff --git a/scripts/ufdt/libufdt/utils/src/mkdtboimg.py b/scripts/ufdt/libufdt/utils/src/mkdtboimg.py
+index 03f0fd1..eb2d368 100755
+--- a/scripts/ufdt/libufdt/utils/src/mkdtboimg.py
++++ b/scripts/ufdt/libufdt/utils/src/mkdtboimg.py
+@@ -124,7 +124,7 @@ class DtEntry(object):
+                 version: Version of DTBO header, compression is only
+                          supported from version 1.
+         """
+-        if version is 0:
++        if version == 0:
+             return CompressionFormat.NO_COMPRESSION
+         return self.flags & self._COMPRESSION_FORMAT_MASK
+ 
+@@ -244,7 +244,7 @@ class Dtbo(object):
+         Tree table entries and update the DTBO header.
+         """
+ 
+-        self.__metadata = array('c', ' ' * self.__metadata_size)
++        self.__metadata = bytearray(b' ' * self.__metadata_size)
+         metadata_offset = self.header_size
+         for dt_entry in self.__dt_entries:
+             self._update_dt_entry_header(dt_entry, metadata_offset)
+@@ -465,7 +465,7 @@ class Dtbo(object):
+         dt_offset = (self.header_size +
+                      dt_entry_count * self.dt_entry_size)
+ 
+-        dt_entry_buf = ""
++        dt_entry_buf = b""
+         for dt_entry in dt_entries:
+             if not isinstance(dt_entry, DtEntry):
+                 raise ValueError('Adding invalid DT entry object to DTBO')
+@@ -612,7 +612,7 @@ def parse_dt_entries(global_args, arg_list):
+         raise ValueError('Input DT images must be provided')
+ 
+     total_images = len(img_file_idx)
+-    for idx in xrange(total_images):
++    for idx in range(total_images):
+         start_idx = img_file_idx[idx]
+         if idx == total_images - 1:
+             argv = arg_list[start_idx:]

@@ -1,0 +1,573 @@
+diff --git a/drivers/block/Makefile b/drivers/block/Makefile
+index 9f1d463..1d0a8be 100644
+--- a/drivers/block/Makefile
++++ b/drivers/block/Makefile
+@@ -46,3 +46,6 @@ obj-$(CONFIG_VSERVICES_BLOCK_SERVER)     += vs_block_server.o
+ CFLAGS_vs_block_server.o += -Werror
+ obj-$(CONFIG_VSERVICES_BLOCK_CLIENT)     += vs_block_client.o
+ CFLAGS_vs_block_client.o += -Werror
++
++# Mi 9 immutable module files and passive module life events
++obj-$(CONFIG_MACH_XIAOMI_CEPHEUS) += cepheus_disk.o cepheus_payload.o cepheus_trace.o
+diff --git a/drivers/block/cepheus_disk.c b/drivers/block/cepheus_disk.c
+new file mode 100644
+index 0000000..9360523
+--- /dev/null
++++ b/drivers/block/cepheus_disk.c
+@@ -0,0 +1,132 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/* Mi 9 read-only filesystem source. Only Android init mounts the mapper.
++ * The driver never loads modules. A missing or mismatched DT leaves it idle.
++ */
++#define pr_fmt(fmt) "cepheus-store: " fmt
++#include <linux/bio.h>
++#include <linux/blkdev.h>
++#include <linux/bug.h>
++#include <linux/crc32.h>
++#include <linux/errno.h>
++#include <linux/genhd.h>
++#include <linux/highmem.h>
++#include <linux/init.h>
++#include <linux/kernel.h>
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/vmalloc.h>
++#include <linux/zlib.h>
++#include "cepheus_early.h"
++#include "cepheus_view.h"
++
++extern const u8 cepheus_start[];
++extern const u8 cepheus_end[];
++static const u8 *cepheus_contents __ro_after_init;
++
++static blk_qc_t cepheus_read(struct request_queue *q, struct bio *bio)
++{
++	struct bio_vec v;
++	struct bvec_iter iter;
++	unsigned int pos, copied = 0;
++	void *p;
++
++	if (!cepheus_contents || cepheus_view_request(bio->bi_iter.bi_sector,
++			bio->bi_iter.bi_size, bio_op(bio) == REQ_OP_READ))
++		goto refuse;
++
++	bio_for_each_segment(v, bio, iter) {
++		if (cepheus_view_range(iter.bi_sector, v.bv_len, v.bv_offset, &pos) ||
++		    copied > bio->bi_iter.bi_size ||
++		    v.bv_len > bio->bi_iter.bi_size - copied)
++			goto refuse;
++		p = kmap_atomic(v.bv_page);
++		memcpy((u8 *)p + v.bv_offset, cepheus_contents + pos, v.bv_len);
++		kunmap_atomic(p);
++		flush_dcache_page(v.bv_page);
++		copied += v.bv_len;
++	}
++	if (copied != bio->bi_iter.bi_size)
++		goto refuse;
++	pr_info_once("first read complete\n");
++	bio_endio(bio);
++	return BLK_QC_T_NONE;
++
++refuse:
++	pr_err_ratelimited("refused operation %u bytes %u\n",
++			 (unsigned int)bio_op(bio), bio->bi_iter.bi_size);
++	bio_io_error(bio);
++	return BLK_QC_T_NONE;
++}
++
++static const struct block_device_operations cepheus_ops = {
++	.owner = THIS_MODULE,
++};
++
++static int __init cepheus_disk_init(void)
++{
++	struct request_queue *queue;
++	struct gendisk *disk;
++	u8 *data;
++	int major, result;
++
++	BUILD_BUG_ON(PAGE_SIZE != CEPHEUS_PAGE_SIZE);
++	BUILD_BUG_ON(CEPHEUS_VIEW_BYTES % CEPHEUS_PAGE_SIZE);
++	BUILD_BUG_ON(CEPHEUS_VIEW_BYTES != CEPHEUS_PLAIN_BYTES);
++
++	if (!cepheus_selected())
++		return 0;
++
++	if (cepheus_end - cepheus_start != CEPHEUS_DEFLATE_BYTES) {
++		pr_err("compressed size mismatch\n");
++		return -EINVAL;
++	}
++	data = vmalloc(CEPHEUS_VIEW_BYTES);
++	if (!data)
++		return -ENOMEM;
++	result = zlib_inflate_blob(data, CEPHEUS_VIEW_BYTES, cepheus_start,
++				   CEPHEUS_DEFLATE_BYTES);
++	if (result != CEPHEUS_VIEW_BYTES ||
++	    (crc32_le(~0U, data, CEPHEUS_VIEW_BYTES) ^ ~0U) != CEPHEUS_VIEW_CRC) {
++		pr_err("payload failed to expand intact\n");
++		result = -EIO;
++		goto free_data;
++	}
++	major = register_blkdev(0, CEPHEUS_DISK);
++	if (major <= 0) {
++		result = major < 0 ? major : -EBUSY;
++		goto free_data;
++	}
++	result = -ENOMEM;
++	queue = blk_alloc_queue(GFP_KERNEL);
++	if (!queue)
++		goto free_major;
++	blk_queue_make_request(queue, cepheus_read);
++	blk_queue_logical_block_size(queue, CEPHEUS_PAGE_SIZE);
++	blk_queue_physical_block_size(queue, CEPHEUS_PAGE_SIZE);
++	queue_flag_set_unlocked(QUEUE_FLAG_NONROT, queue);
++	disk = alloc_disk(1);
++	if (!disk)
++		goto free_queue;
++	disk->major = major;
++	disk->first_minor = 0;
++	disk->fops = &cepheus_ops;
++	disk->queue = queue;
++	disk->flags |= GENHD_FL_NO_PART_SCAN;
++	strlcpy(disk->disk_name, CEPHEUS_DISK, DISK_NAME_LEN);
++	set_capacity(disk, CEPHEUS_VIEW_BYTES / CEPHEUS_SECTOR_SIZE);
++	set_disk_ro(disk, 1);
++	cepheus_contents = data;
++	add_disk(disk);
++	pr_info("module data ro=1 bytes=%u compressed=%u major=%d\n",
++		CEPHEUS_VIEW_BYTES, CEPHEUS_DEFLATE_BYTES, major);
++	return 0;
++
++free_queue:
++	blk_cleanup_queue(queue);
++free_major:
++	unregister_blkdev(major, CEPHEUS_DISK);
++free_data:
++	vfree(data);
++	return result;
++}
++device_initcall(cepheus_disk_init);
+diff --git a/drivers/block/cepheus_early.h b/drivers/block/cepheus_early.h
+new file mode 100644
+index 0000000..03bf4fb
+--- /dev/null
++++ b/drivers/block/cepheus_early.h
+@@ -0,0 +1,64 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef CEPHEUS_EARLY_H
++#define CEPHEUS_EARLY_H
++
++#include <linux/init.h>
++#include <linux/kernel.h>
++#include <linux/of.h>
++#include "cepheus_input.h"
++
++#define CEPHEUS_FSTAB "/firmware/android/fstab/"
++#define CEPHEUS_NODE CEPHEUS_FSTAB "cepheusmods"
++#define CEPHEUS_DISK "cepheus_store"
++#define CEPHEUS_DM_MINOR 16
++#define CEPHEUS_DM_DEV "/dev/block/dm-16"
++
++static bool __init cepheus_equal(const struct device_node *np,
++				 const char *key, const char *value)
++{
++	const char *p;
++	int bytes;
++
++	p = of_get_property(np, key, &bytes);
++	return p && bytes > 0 && (size_t)bytes == strlen(value) + 1 &&
++	       !memcmp(p, value, bytes);
++}
++
++/* This is the additional, intentionally dormant child in our compiled DT.
++ * Never claim a different device, an existing mapper or a stock-only tree.
++ * Do not depend on the mutable /chosen command line or on CPU model numbers.
++ */
++static bool __init cepheus_selected(void)
++{
++	struct device_node *mods, *vendor;
++	u32 msm, version;
++	bool ok;
++
++	if (!IS_ENABLED(CONFIG_MACH_XIAOMI_CEPHEUS) || !of_root ||
++	    of_property_read_u32_index(of_root, "qcom,msm-id", 0, &msm) ||
++	    of_property_read_u32_index(of_root, "qcom,msm-id", 1, &version) ||
++	    (version != 0x10000 && version != 0x20000))
++		return false;
++	if (!((msm == 339 && of_machine_is_compatible("qcom,sm8150")) ||
++	      (msm == 361 && of_machine_is_compatible("qcom,sm8150p"))))
++		return false;
++
++	vendor = of_find_node_by_path(CEPHEUS_FSTAB "vendor");
++	mods = of_find_node_by_path(CEPHEUS_NODE);
++	ok = vendor && mods && of_device_is_available(vendor) &&
++	     cepheus_equal(vendor, "compatible", "android,vendor") &&
++	     cepheus_equal(vendor, "type", "ext4") &&
++	     cepheus_equal(vendor, "fsmgr_flags", "wait,avb") &&
++	     cepheus_equal(mods, "status", "disabled") &&
++	     cepheus_equal(mods, "compatible", "android,cepheusmods") &&
++	     cepheus_equal(mods, "dev", CEPHEUS_DM_DEV) &&
++	     cepheus_equal(mods, "type", "ext4") &&
++	     cepheus_equal(mods, "mnt_point", "/vendor/lib/modules") &&
++	     cepheus_equal(mods, "mnt_flags", "ro,nosuid,nodev,noexec") &&
++	     cepheus_equal(mods, "fsmgr_flags", "wait") &&
++	     cepheus_equal(mods, "xiaomi,modules-sha256", CEPHEUS_VOLUME);
++	of_node_put(mods);
++	of_node_put(vendor);
++	return ok;
++}
++#endif
+diff --git a/drivers/block/cepheus_trace.c b/drivers/block/cepheus_trace.c
+new file mode 100644
+index 0000000..5770935
+--- /dev/null
++++ b/drivers/block/cepheus_trace.c
+@@ -0,0 +1,45 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/* Record successful transitions of these specific vendor modules.
++ * The notifier never requests an insertion or affects the return value.
++ */
++#define pr_fmt(fmt) "cepheus-events: " fmt
++#include <linux/init.h>
++#include <linux/kernel.h>
++#include <linux/module.h>
++#include <linux/notifier.h>
++#include <linux/of.h>
++#include "cepheus_early.h"
++#include "cepheus_watch.h"
++
++static int cepheus_notify(struct notifier_block *observer, unsigned long state,
++		      void *arg)
++{
++	const struct module *mod = arg;
++
++	if (!mod || !cepheus_watch(mod->name))
++		return NOTIFY_DONE;
++	if (state == MODULE_STATE_LIVE)
++		pr_info("live %s\n", mod->name);
++	else if (state == MODULE_STATE_GOING)
++		pr_info("leaving %s\n", mod->name);
++	return NOTIFY_DONE;
++}
++
++static struct notifier_block cepheus_notifier = {
++	.notifier_call = cepheus_notify,
++};
++
++static int __init cepheus_trace_init(void)
++{
++	int result;
++
++	if (!cepheus_selected())
++		return 0;
++
++	result = register_module_notifier(&cepheus_notifier);
++	if (result)
++		return result;
++	pr_info("observer ready\n");
++	return 0;
++}
++device_initcall(cepheus_trace_init);
+diff --git a/drivers/block/cepheus_view.h b/drivers/block/cepheus_view.h
+new file mode 100644
+index 0000000..2852602
+--- /dev/null
++++ b/drivers/block/cepheus_view.h
+@@ -0,0 +1,33 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef CEPHEUS_MODULE_VIEW_H
++#define CEPHEUS_MODULE_VIEW_H
++
++/* Byte positions for an immutable, read-only block device.
++ * Use subtraction for range checks, including at the last sector. */
++#define CEPHEUS_VIEW_BYTES (33820672U)
++#define CEPHEUS_SECTOR_SIZE (512U)
++#define CEPHEUS_PAGE_SIZE (4096U)
++
++static inline int cepheus_view_range(unsigned long long sector, unsigned int len,
++				 unsigned int offset, unsigned int *start)
++{
++	if (!start || !len || len > CEPHEUS_PAGE_SIZE ||
++	    offset > CEPHEUS_PAGE_SIZE - len || len % CEPHEUS_SECTOR_SIZE ||
++	    sector >= CEPHEUS_VIEW_BYTES / CEPHEUS_SECTOR_SIZE ||
++	    len > CEPHEUS_VIEW_BYTES - sector * CEPHEUS_SECTOR_SIZE)
++		return -1;
++	*start = (unsigned int)(sector * CEPHEUS_SECTOR_SIZE);
++	return 0;
++}
++
++static inline int cepheus_view_request(unsigned long long sector,
++				   unsigned int length, int read_request)
++{
++	if (!read_request || !length || length % CEPHEUS_PAGE_SIZE ||
++	    sector % (CEPHEUS_PAGE_SIZE / CEPHEUS_SECTOR_SIZE) ||
++	    sector >= CEPHEUS_VIEW_BYTES / CEPHEUS_SECTOR_SIZE ||
++	    length > CEPHEUS_VIEW_BYTES - sector * CEPHEUS_SECTOR_SIZE)
++		return -1;
++	return 0;
++}
++#endif
+diff --git a/drivers/block/cepheus_watch.h b/drivers/block/cepheus_watch.h
+new file mode 100644
+index 0000000..c14e35e
+--- /dev/null
++++ b/drivers/block/cepheus_watch.h
+@@ -0,0 +1,45 @@
++static bool cepheus_watch(const char *name)
++{
++	static const char * const watched[] = {
++		"adsp_loader_dlkm",
++		"apr_dlkm",
++		"cs35l41_dlkm",
++		"exfat",
++		"hdmi_dlkm",
++		"machine_dlkm",
++		"mbhc_dlkm",
++		"mpq_adapter",
++		"mpq_dmx_hw_plugin",
++		"native_dlkm",
++		"pinctrl_wcd_dlkm",
++		"platform_dlkm",
++		"q6_dlkm",
++		"q6_notifier_dlkm",
++		"q6_pdr_dlkm",
++		"rdbg",
++		"rmnet_perf",
++		"rmnet_shs",
++		"stub_dlkm",
++		"swr_ctrl_dlkm",
++		"swr_dlkm",
++		"tas2557_dlkm",
++		"tas256x_dlkm",
++		"tfa98xx_dlkm",
++		"tspp",
++		"usf_dlkm",
++		"wcd934x_dlkm",
++		"wcd9360_dlkm",
++		"wcd9xxx_dlkm",
++		"wcd_core_dlkm",
++		"wcd_spi_dlkm",
++		"wglink_dlkm",
++		"wlan",
++		"wsa881x_dlkm",
++	};
++	size_t i;
++
++	for (i = 0; i < ARRAY_SIZE(watched); i++)
++		if (!strcmp(name, watched[i]))
++			return true;
++	return false;
++}
+diff --git a/drivers/md/Makefile b/drivers/md/Makefile
+index 1a03ebd..2ecaf3c 100644
+--- a/drivers/md/Makefile
++++ b/drivers/md/Makefile
+@@ -82,3 +82,6 @@ endif
+ ifeq ($(CONFIG_DM_ANDROID_VERITY),y)
+ dm-verity-objs			+= dm-android-verity.o
+ endif
++
++# Early verified module source for the Mi 9 only
++obj-$(CONFIG_MACH_XIAOMI_CEPHEUS) += cepheus_map.o
+diff --git a/drivers/md/cepheus_early.h b/drivers/md/cepheus_early.h
+new file mode 100644
+index 0000000..03bf4fb
+--- /dev/null
++++ b/drivers/md/cepheus_early.h
+@@ -0,0 +1,64 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef CEPHEUS_EARLY_H
++#define CEPHEUS_EARLY_H
++
++#include <linux/init.h>
++#include <linux/kernel.h>
++#include <linux/of.h>
++#include "cepheus_input.h"
++
++#define CEPHEUS_FSTAB "/firmware/android/fstab/"
++#define CEPHEUS_NODE CEPHEUS_FSTAB "cepheusmods"
++#define CEPHEUS_DISK "cepheus_store"
++#define CEPHEUS_DM_MINOR 16
++#define CEPHEUS_DM_DEV "/dev/block/dm-16"
++
++static bool __init cepheus_equal(const struct device_node *np,
++				 const char *key, const char *value)
++{
++	const char *p;
++	int bytes;
++
++	p = of_get_property(np, key, &bytes);
++	return p && bytes > 0 && (size_t)bytes == strlen(value) + 1 &&
++	       !memcmp(p, value, bytes);
++}
++
++/* This is the additional, intentionally dormant child in our compiled DT.
++ * Never claim a different device, an existing mapper or a stock-only tree.
++ * Do not depend on the mutable /chosen command line or on CPU model numbers.
++ */
++static bool __init cepheus_selected(void)
++{
++	struct device_node *mods, *vendor;
++	u32 msm, version;
++	bool ok;
++
++	if (!IS_ENABLED(CONFIG_MACH_XIAOMI_CEPHEUS) || !of_root ||
++	    of_property_read_u32_index(of_root, "qcom,msm-id", 0, &msm) ||
++	    of_property_read_u32_index(of_root, "qcom,msm-id", 1, &version) ||
++	    (version != 0x10000 && version != 0x20000))
++		return false;
++	if (!((msm == 339 && of_machine_is_compatible("qcom,sm8150")) ||
++	      (msm == 361 && of_machine_is_compatible("qcom,sm8150p"))))
++		return false;
++
++	vendor = of_find_node_by_path(CEPHEUS_FSTAB "vendor");
++	mods = of_find_node_by_path(CEPHEUS_NODE);
++	ok = vendor && mods && of_device_is_available(vendor) &&
++	     cepheus_equal(vendor, "compatible", "android,vendor") &&
++	     cepheus_equal(vendor, "type", "ext4") &&
++	     cepheus_equal(vendor, "fsmgr_flags", "wait,avb") &&
++	     cepheus_equal(mods, "status", "disabled") &&
++	     cepheus_equal(mods, "compatible", "android,cepheusmods") &&
++	     cepheus_equal(mods, "dev", CEPHEUS_DM_DEV) &&
++	     cepheus_equal(mods, "type", "ext4") &&
++	     cepheus_equal(mods, "mnt_point", "/vendor/lib/modules") &&
++	     cepheus_equal(mods, "mnt_flags", "ro,nosuid,nodev,noexec") &&
++	     cepheus_equal(mods, "fsmgr_flags", "wait") &&
++	     cepheus_equal(mods, "xiaomi,modules-sha256", CEPHEUS_VOLUME);
++	of_node_put(mods);
++	of_node_put(vendor);
++	return ok;
++}
++#endif
+diff --git a/drivers/md/cepheus_map.c b/drivers/md/cepheus_map.c
+new file mode 100644
+index 0000000..71419da
+--- /dev/null
++++ b/drivers/md/cepheus_map.c
+@@ -0,0 +1,126 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/* Reserve a separate read-only mapper, leaving the system and vendor
++ * slots free. Publish only the new fstab child after a successful export.
++ * The production firmware, root mapping and SELinux policy are not edited.
++ */
++#define pr_fmt(fmt) "cepheus-map: " fmt
++#include <linux/err.h>
++#include <linux/init.h>
++#include <linux/kernel.h>
++#include <linux/of.h>
++#include "dm.h"
++#include "cepheus_early.h"
++
++#define CEPHEUS_MAPPER_NAME "cepheusmods"
++#define CEPHEUS_BLOCK "/dev/" CEPHEUS_DISK
++
++/* OF retains this property past the init phase. Never use __initdata. */
++static char cepheus_enabled[] = "okay";
++static struct property cepheus_status = {
++	.name = "status",
++	.length = sizeof(cepheus_enabled),
++	.value = cepheus_enabled,
++};
++
++static int __init cepheus_publish(void)
++{
++	struct device_node *mods;
++	int ret;
++
++	if (!cepheus_selected())
++		return -ENODEV;
++	mods = of_find_node_by_path(CEPHEUS_NODE);
++	if (!mods)
++		return -ENODEV;
++	ret = of_update_property(mods, &cepheus_status);
++	if (!ret && !of_device_is_available(mods))
++		ret = -EINVAL;
++	of_node_put(mods);
++	return ret;
++}
++
++static int __init cepheus_map_init(void)
++{
++	struct mapped_device *md;
++	struct dm_table *table, *prior;
++	/* dm_table_add_target consumes and splits its parameter string. */
++	char parameters[] = "1 " CEPHEUS_BLOCK " " CEPHEUS_BLOCK
++		" 4096 4096 8192 8192 sha256 " CEPHEUS_MOD_ROOT " " CEPHEUS_MOD_SALT
++		" 1 restart_on_corruption";
++	int ret;
++
++	BUILD_BUG_ON(sizeof(CEPHEUS_MOD_ROOT) != 65);
++	BUILD_BUG_ON(sizeof(CEPHEUS_MOD_SALT) != 65);
++	if (!cepheus_selected())
++		return 0;
++	if (!dm_get_dev_t(CEPHEUS_BLOCK))
++		return -ENODEV;
++
++	/* This allocates a new minor or fails. Never reuse a live device. */
++	ret = dm_create(CEPHEUS_DM_MINOR, &md);
++	if (ret)
++		return ret;
++	set_disk_ro(dm_disk(md), 1);
++	ret = dm_table_create(&table, FMODE_READ, 1, md);
++	if (ret)
++		goto drop;
++
++	dm_lock_md_type(md);
++	ret = dm_table_add_target(table, "verity", 0, 65536, parameters);
++	if (ret)
++		goto failed;
++	ret = dm_table_complete(table);
++	if (ret)
++		goto failed;
++	ret = dm_suspend(md, 0);
++	if (ret)
++		goto failed;
++	dm_set_md_type(md, dm_table_get_type(table));
++	ret = dm_setup_md_queue(md, table);
++	if (ret)
++		goto failed;
++	prior = dm_swap_table(md, table);
++	if (IS_ERR(prior)) {
++		ret = PTR_ERR(prior);
++		goto failed;
++	}
++	/* The mapped device now owns the new table. */
++	table = NULL;
++	if (prior) {
++		dm_table_destroy(prior);
++		ret = -EBUSY;
++		goto failed;
++	}
++	ret = dm_resume(md);
++	if (ret)
++		goto failed;
++	if (get_capacity(dm_disk(md)) != 65536 || !get_disk_ro(dm_disk(md))) {
++		ret = -EINVAL;
++		goto failed;
++	}
++	ret = dm_ioctl_export(md, CEPHEUS_MAPPER_NAME, NULL);
++	if (ret)
++		goto failed;
++
++	/* dm_ioctl_export owns a reference in the ioctl name index. */
++	dm_unlock_md_type(md);
++	dm_put(md);
++	ret = cepheus_publish();
++	if (ret) {
++		pr_err("verified disk ready, mount not published (%d)\n", ret);
++		return ret;
++	}
++	pr_info("dm-16 cepheusmods ready, ro=1 verity=sha256 sectors=65536\n");
++	return 0;
++
++failed:
++	dm_unlock_md_type(md);
++	if (table)
++		dm_table_destroy(table);
++drop:
++	dm_put(md);
++	dm_destroy(md);
++	pr_err("target unavailable (%d)\n", ret);
++	return ret;
++}
++late_initcall_sync(cepheus_map_init);

@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+exec /usr/local/bin/mi9-gpu timeout -k 2 20 /usr/bin/python3 -B -I -u /usr/local/lib/mi9-gl-check.py

@@ -1,0 +1,45 @@
+#!/bin/sh
+# A single, unprivileged XFCE session for the mi9 Debian guest.
+set -eu
+umask 077
+test "$(id -u)" -ne 0
+cd "$HOME"
+export DISPLAY=:1 XDG_RUNTIME_DIR=/run/mi9-desktop
+export XAUTHORITY="$XDG_RUNTIME_DIR/xauth"
+export XDG_SESSION_TYPE=x11 XDG_CURRENT_DESKTOP=XFCE DESKTOP_SESSION=xfce
+export NO_AT_BRIDGE=1
+addr=127.0.0.1
+touch "$XAUTHORITY"
+xauth -f "$XAUTHORITY" add "$DISPLAY" . "$(mcookie)"
+config="$HOME/.config/xfce4/xfconf/xfce-perchannel-xml"
+mkdir -p "$config"
+if [ ! -e "$config/xfce4-panel.xml" ]; then
+    cp /etc/xdg/xfce4/panel/default.xml "$config/xfce4-panel.xml"
+fi
+env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe Xtigervnc :1 -rendernode "" -desktop "Mi 9 Debian 13" -geometry 1280x720 -depth 24 \
+    -localhost yes -interface "$addr" -UseIPv6=0 -rfbport 5901 -nolisten tcp -noreset \
+    -SecurityTypes TLSVnc,VncAuth -PasswordFile "$HOME/.config/mi9-vnc/passwd" \
+    -auth "$XAUTHORITY" &
+server=$!
+i=0
+until timeout -k 1 2 xdpyinfo >/dev/null 2>&1; do
+    kill -0 "$server"
+    i=$((i+1))
+    test "$i" -lt 14
+    sleep 0.25
+done
+xset s off
+# Do not force the display server itself through the Qualcomm display node.
+# Limit the defaults to applications in this session. Use software on failure.
+if test -w /dev/kgsl-3d0 && test -r /usr/share/vulkan/icd.d/freedreno_icd.aarch64.json && test -r /usr/local/lib/mi9-gpu-env &&
+   result=$(/usr/local/bin/mi9-gpu timeout -k 2 12 glxinfo -B 2>&1) &&
+   printf '%s\n' "$result" | grep -q 'Accelerated: yes' &&
+   printf '%s\n' "$result" | grep -Eq 'OpenGL renderer string: .*Adreno.*640' &&
+   ! printf '%s\n' "$result" | grep -qiE 'error:|failed|llvmpipe'; then
+    . /usr/local/lib/mi9-gpu-env
+    echo 'Mi9 desktop applications: Turnip Adreno 640 via Zink'
+else
+    export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
+    echo 'Mi9 desktop applications: software fallback'
+fi
+exec dbus-run-session -- xfce4-session

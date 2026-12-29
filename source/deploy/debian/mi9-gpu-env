@@ -1,0 +1,7 @@
+# Use the phone's KGSL device for rendering. The VNC X server needs
+# shared-memory presentation because it has no Android DRM scanout.
+export MESA_LOADER_DRIVER_OVERRIDE=zink
+export GALLIUM_DRIVER=zink
+export LIBGL_KOPPER_DRI2=true
+export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/freedreno_icd.aarch64.json
+export MESA_VK_WSI_DEBUG=sw
