@@ -12,12 +12,14 @@
   <a href="README.fr.md">Français</a>
 </p>
 
-Telefon MIUI ile açılır. Debian, Droidspaces içinde arka planda çalışır. Bilgisayardan SSH ile servisleri yönetebilir veya VNC ile Çince XFCE masaüstüne bağlanabilirsiniz. Bu depoda çekirdeğin cihaza uyarlanması, sürücülerin açılışta yüklenmesi, yamalar, derleme araçları ve kurulum notları yer alır.
+Telefon MIUI ile açılır. Debian, Droidspaces içinde arka planda çalışır. Bilgisayardan SSH ile servisleri yönetebilir veya VNC ile Çince XFCE masaüstüne bağlanabilirsiniz. Bu depoda çekirdeğin cihaza uyarlanması, sürücülerin açılışta yüklenmesi, yamalar, derleme araçları ve kurulum notları yer alır. Cihaz notlarında Docker kullanımı ve Adreno 640 ile donanım hızlandırmalı OpenGL testleri de yer alıyor.
 
 **[Tüm Türkçe kılavuzlar](tr/INDEX.md)** · [RC1 sürümü](tr/RELEASE.md) · [Kurulum ve kurtarma](tr/MAGISK.md) · [Yardımcı yazılımlar](#yardımcı-yazılımlar) · [Derleme kılavuzu](tr/BUILD.md) · [Cihaz notları](tr/FIELD.md) · [Test sonuçları](tr/STATUS.md) · [Yayın öncesi inceleme](tr/REVIEW.md)
 
+**RC1 çekirdeği Xiaomi Mi 9 üzerinde denendi.** Projeyi sürdüren geliştirici, yayımlanan `4.14.190-perf-mi9ds` çekirdeğini Çin sürümü Mi 9’da (`cepheus`, MIUI `V12.5.6.0.RFACNXM`) test etti. MIUI normal açıldı. Parmak iziyle kilit açma, hücresel sinyal alımı, Wi-Fi bağlantısı ve sesli aramalar sorunsuz çalıştı. Günlük kullanımda sorun görülmedi.
+
 > [!WARNING]
-> **RC1 deneyseldir.** Prototipte Debian, Docker ve Adreno 640 kullanan OpenGL uygulamaları çalıştı. Dağıtılan RC1 çekirdeği ve yükleyicisi yalnızca bilgisayarda sınandı. Fiziksel telefonda açılış ve kurtarma doğrulanmadı. `boot` bölümüne yazmak telefonun açılmasını engelleyebilir. Özel çekirdek kullanıyorsanız, cihaz dışında doğrulanmış bir yedeğiniz yoksa veya USB Fastboot ile kurtarma yapamıyorsanız durun.
+> **`boot` bölümüne yazmak telefonun açılmasını engelleyebilir.** Magisk yükleyicisinin yazma ve hata durumunda geri alma işlemleri yalnızca benzetimde sınandı. Özel çekirdek kullanıyorsanız, telefon dışında doğrulanmış bir yedeğiniz yoksa veya USB Fastboot ile kurtarma yapamıyorsanız devam etmeyin.
 
 ## Nereden başlamalı?
 
@@ -69,7 +71,7 @@ Konteyner açılınca [Debian kılavuzuyla](tr/DEPLOY.md) SSH ve masaüstünü y
 
 ## Git üzerinden derleme
 
-Ubuntu 22.04 x86_64 veya WSL 2, Clang / LLD 14 ve Python 3.10+ kullanın. [Derleme bağımlılıklarını](tr/BUILD.md) kurun ve en az 12 GiB boş alan ayırın. Kaynakta sembolik bağlantılar ve `aux.c` gibi Windows’un ayırdığı adlar vardır. Normal kullanıcı olarak Linux dosya sisteminde çalışın. WSL’de Linux ev dizininizi kullanın. Özel depoya erişim izni gerekir.
+Ubuntu 22.04 x86_64 veya WSL 2, Clang / LLD 14 ve Python 3.10+ kullanın. [Derleme bağımlılıklarını](tr/BUILD.md) kurun ve en az 12 GiB boş alan ayırın. Kaynakta sembolik bağlantılar ve `aux.c` gibi Windows’un ayırdığı adlar vardır. Normal kullanıcı olarak Linux dosya sisteminde çalışın. WSL’de Linux ev dizininizi kullanın.
 
 ```bash
 cd "$HOME"

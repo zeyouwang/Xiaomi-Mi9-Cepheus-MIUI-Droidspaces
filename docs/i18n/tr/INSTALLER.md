@@ -2,7 +2,7 @@
 
 [Türkçe ana sayfa](../README.tr.md) · [Belge dizini](INDEX.md)
 
-Bu paket telefonda kullanılan Magisk ZIP dosyasını üretir. **Kaynak ZIP’ini Magisk ile kurmayın.** Derleme ve inceleme bilgisayarda yapılır. Fiziksel cihazda kabul testi henüz tamamlanmadı.
+Bu paket telefonda kullanılan Magisk ZIP dosyasını üretir. **Kaynak ZIP’ini Magisk ile kurmayın.** Derleme ve denetim bilgisayarda yapılır. RC1 çekirdeği gerçek bir telefonda denendi. Yükleyicinin yazma ve kurtarma işlevleri yalnızca benzetimde sınandı.
 
 ## RC1 paketlerinden derleme
 

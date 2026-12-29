@@ -18,7 +18,7 @@
 - Kompiler mengeluarkan peringatan dari sumber awal maupun kode adaptasi. Data pengukuran Qualcomm RTIC yang sesuai tidak dibuat. Perilaku rantai boot lain belum diketahui.
 - Komputer tidak dapat membuktikan urutan pemuatan nyata MIUI, siaga panjang, penguat audio, panggilan SIM, data seluler, suhu, regresi sidik jari, atau pemulihan gangguan. Citra simulasi tidak membuktikan templat Magisk nyata bisa boot.
 - Prototipe dan rilis berbeda pada penanda versi, pembuatan volume driver, dan beberapa pengaturan awal. Templat VNC rilis hanya mendengarkan loopback kontainer. Atur autentikasi SSH, izin Droidspaces, mulai otomatis, rootfs, dan Mesa pada perangkat.
-- Kompilasi ulang mandiri berhasil. Belum ada pembuktian biner identik di komputer berbeda, boot percobaan fisik, ataupun penulisan partisi dengan RC1 ini.
+- Kompilasi ulang secara terpisah berhasil. Pengelola sudah menguji boot dan penggunaan harian kernel RC1 yang dirilis pada Mi 9. Hasil biner identik di komputer berbeda serta penulisan oleh pemasang Magisk pada perangkat fisik belum diverifikasi.
 
 ## Privasi
 

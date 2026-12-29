@@ -5,7 +5,7 @@
 **[端末で選択する ZIP](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Magisk.zip)** · [チェックサム](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/SHA256SUMS) · [インストーラーのソース](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Installer-Source.zip) · [カーネルの全ソース](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Developer.zip) · [公開前の確認事項](REVIEW.md)
 
 > [!WARNING]
-> 自力で復旧できる方のための実験版です。この RC1 のインストール、起動、復旧は実機で確認していません。すでにカスタムカーネルを使っている場合はここで止めてください。Linux を使いたいだけなら、まず今のカーネルが Droidspaces に対応しているか確かめてください。
+> **Mi 9 の実機で RC1 カーネルによる MIUI の起動と日常使用を確認しました。** Magisk インストーラーは実験版です。書き込みとロールバックは模擬試験のみです。USB Fastboot で復旧できる方だけが対象です。すでにカスタムカーネルを使っている場合はここで止めてください。Linux を使いたいだけなら、まず今のカーネルが Droidspaces に対応しているか確かめてください。
 
 端末の現在の boot を読み取り、Magisk の ramdisk を保持してカーネルを `4.14.190-perf-mi9ds` に差し替え、ヘッダーと検証情報を更新します。boot の手動抽出、パッチ処理、アップロードは不要です。Droidspaces、Debian、デスクトップは[別の手順](DEPLOY.md)で導入します。
 

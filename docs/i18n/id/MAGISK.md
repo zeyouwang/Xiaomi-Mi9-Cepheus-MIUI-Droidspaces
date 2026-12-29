@@ -5,7 +5,7 @@
 [ZIP yang dipilih di ponsel](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Magisk.zip) · [Nilai pemeriksaan](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/SHA256SUMS) · [Sumber pemasang](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Installer-Source.zip) · [Sumber kernel lengkap](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Developer.zip) · [Tinjauan sebelum publikasi](REVIEW.md)
 
 > [!WARNING]
-> Pemasang percobaan ini ditujukan bagi pengguna yang dapat memulihkan ponsel sendiri melalui USB Fastboot. Pemasangan, boot, dan pemulihan RC1 ini belum diuji pada ponsel fisik. Berhenti jika Anda sudah memakai kernel kustom. Bila hanya memerlukan Linux, periksa apakah kernel saat ini sudah mendukung Droidspaces.
+> **MIUI berhasil dijalankan dengan kernel RC1 pada Mi 9 dan penggunaan sehari-hari berjalan lancar.** Pemasang Magisk masih eksperimental. Penulisan dan pemulihan otomatis baru diuji lewat simulasi. Lanjutkan hanya jika Anda dapat memulihkan perangkat melalui USB Fastboot. Berhenti jika Anda sudah memakai kernel kustom. Bila hanya memerlukan Linux, periksa apakah kernel saat ini sudah mendukung Droidspaces.
 
 Pemasang membaca boot yang sedang digunakan, mempertahankan ramdisk Magisk, mengganti kernel dengan `4.14.190-perf-mi9ds`, serta memperbarui header dan data verifikasi. Anda tidak perlu mengekstrak, menambal, atau mengunggah boot pribadi. Droidspaces, Debian, dan desktop memiliki [prosedur terpisah](DEPLOY.md).
 

@@ -4,7 +4,9 @@
 
 [Arquivos da versão](RELEASE.md) · [Hashes](../../../releases/v1.0.0-rc1/SHA256SUMS) · [Notas do telefone de desenvolvimento](FIELD.md)
 
-**Resultado** — Um checkout limpo do Git compilou com sucesso. O instalador Magisk, a recuperação de falhas e o empacotamento do boot foram testados no computador. Não há registro de inicialização desta versão exata do RC1 em aparelho físico. Separe os relatos sobre o telefone de desenvolvimento da validação da versão distribuída.
+**Kernel RC1 testado em um Xiaomi Mi 9.** O mantenedor usou o kernel publicado `4.14.190-perf-mi9ds` em um Mi 9 chinês (`cepheus`) com MIUI `V12.5.6.0.RFACNXM`. A MIUI iniciou normalmente. O desbloqueio por impressão digital, a recepção do sinal de celular, o Wi-Fi e as chamadas de voz funcionaram sem problemas no uso diário.
+
+A compilação a partir de uma cópia limpa do Git foi concluída com sucesso. A imagem de inicialização foi montada e verificada no computador. O instalador do Magisk continua experimental. A gravação e a reversão foram testadas apenas em simulação. A restauração de um backup externo ainda não foi testada no aparelho.
 
 ## Resultados da recompilação
 
@@ -36,7 +38,7 @@ O QEMU ARM64 rodou sem rede nem acesso direto aos dispositivos físicos. Usou GP
 | Erro único de gravação | O instalador tentou restaurar e reler. A comparação offline coincidiu com todos os 128 MiB do original e novas gravações foram bloqueadas. |
 | Erros persistentes | O instalador informou que a recuperação não foi verificada, preservou o estado e recusou nova tentativa. Queda de energia, interrupção do processo ou falha de hardware ainda podem impedir a recuperação. |
 
-A interface e os privilégios reais do Magisk, o acesso à UFS, a inicialização da MIUI, a restauração e as regressões de hardware ainda exigem testes. As medições Qualcomm RTIC correspondentes não foram geradas. A verificação interna não fornece assinatura do fabricante. Remover o módulo não desfaz a gravação. Leia o guia de [backup e recuperação](MAGISK.md).
+O relato do teste no aparelho abrange a inicialização normal e o uso diário. A interface e as permissões do Magisk, a escrita na memória UFS, os testes de regressão de hardware e a restauração de um backup externo ainda precisam de validação específica. As medições Qualcomm RTIC correspondentes não foram geradas. A verificação interna não fornece assinatura do fabricante. Remover o módulo não desfaz a gravação. Leia o guia de [backup e recuperação](MAGISK.md).
 
 ## Telefone de desenvolvimento
 

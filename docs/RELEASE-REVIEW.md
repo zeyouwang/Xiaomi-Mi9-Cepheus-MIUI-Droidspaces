@@ -13,7 +13,7 @@
 | 来源和重建 | 4 份原始归档校验通过。6 组补丁共 147 个文件条目。回放得到 70,841 个内核条目和 2,815 个 WLAN 条目，与固定源码树一致 | 确认各文件的来源、许可、改动声明及日期，保留[来源表](../source/docs/SOURCES.md)和对应源码 |
 | 已上传附件 | 六个附件的字节数和 SHA-256 与 GitHub 一致。四个 ZIP 的内部清单通过。开发版解包后与 Git 版比对一致 | 保持版本标签、[校验清单](../releases/v1.0.0-rc1/SHA256SUMS)与原始附件对应。不要让旧下载链接指向改过的文件 |
 | 安装器 | 用 Installer-Source ZIP 与已锁定的 Prebuilt ZIP 离线重建，Magisk ZIP 与原件逐字节相同 | 模块短描述与预检提示的备份时机不同。现在按[安装说明](MAGISK.md)在首次重启前导出并核验。下次打包应同步更新短描述并重新验证 |
-| 真机 | 原型机有使用记录。RC1 修订 2 的写入与回滚只在模拟环境验证 | 维持实验版。需要同版实机安装、冷启动、恢复和硬件回归记录，见[验收表](../notes/docs/validation.md) |
+| 真机 | 维护者已在小米 9 上验证 RC1 内核，MIUI 启动和日常使用正常。修订版 2 安装器的写入与回滚仅在模拟环境验证 | 直装包保留实验版提示。按[验收表](../notes/docs/validation.md)记录实际安装、冷启动、恢复和硬件回归 |
 
 ## 从补丁包重新编译
 
@@ -70,4 +70,4 @@
 
 Hold the full repository and the binary packages for a redistribution review. The upstream QCA6390 header contains conflicting notices. The full tree also contains hardware data, including a 109,012-byte ST touchscreen image embedded in both prebuilt kernel packages. The original licenses of third-party files remain in effect.
 
-A narrower option is a new, history-free distribution of the reviewed patches, configuration, build tools, notices and [reconstruction instructions](RECONSTRUCT.md). Recipients obtain the upstream archives separately. Check the patches and their modification notices independently. Reconstruction and compilation from the separate patch kit passed. All 34 modules and 4 indexes matched the prebuilt artifacts. The kernel payload and volume digests differed. The installer ZIP rebuilt from the pinned kernel was byte-identical. The exact RC1 installer remains experimental pending physical boot, recovery and hardware testing.
+A narrower option is a new, history-free distribution of the reviewed patches, configuration, build tools, notices and [reconstruction instructions](RECONSTRUCT.md). Recipients obtain the upstream archives separately. Check the patches and their modification notices independently. Reconstruction and compilation from the separate patch kit passed. All 34 modules and 4 indexes matched the prebuilt artifacts. The kernel payload and volume digests differed. The installer ZIP rebuilt from the pinned kernel was byte-identical. The maintainer has since tested the RC1 kernel on a Mi 9. MIUI booted and ran normally. The Magisk installer still needs separate on-device write and recovery tests.

@@ -12,12 +12,14 @@
   <a href="README.fr.md">Français</a>
 </p>
 
-Saat dinyalakan, ponsel tetap masuk ke MIUI. Debian berjalan di latar belakang melalui Droidspaces. Dari komputer, Anda bisa mengelola layanan lewat SSH atau membuka desktop XFCE berbahasa Mandarin lewat VNC. Repositori ini berisi penyesuaian kernel, cara memuat driver pada awal proses boot, patch, alat kompilasi, dan catatan penerapan.
+Saat dinyalakan, ponsel tetap masuk ke MIUI. Debian berjalan di latar belakang melalui Droidspaces. Dari komputer, Anda bisa mengelola layanan lewat SSH atau membuka desktop XFCE berbahasa Mandarin lewat VNC. Repositori ini berisi penyesuaian kernel, cara memuat driver pada awal proses boot, patch, alat kompilasi, dan catatan penerapan. Catatan pengujian juga membahas Docker dan akselerasi perangkat keras OpenGL pada Adreno 640.
 
 **[Semua panduan dalam bahasa Indonesia](id/INDEX.md)** · [Rilis RC1](id/RELEASE.md) · [Pemasangan dan pemulihan](id/MAGISK.md) · [Unduhan pendamping](#unduhan-pendamping) · [Panduan kompilasi](id/BUILD.md) · [Catatan perangkat](id/FIELD.md) · [Hasil pengujian](id/STATUS.md) · [Tinjauan sebelum publikasi](id/REVIEW.md)
 
+**Kernel RC1 sudah diuji pada Xiaomi Mi 9.** Pengelola proyek menguji kernel rilis `4.14.190-perf-mi9ds` pada Mi 9 versi Tiongkok (`cepheus`) dengan MIUI `V12.5.6.0.RFACNXM`. MIUI menyala dengan normal. Buka kunci dengan sidik jari, penerimaan sinyal seluler, koneksi Wi-Fi, dan panggilan suara berfungsi normal. Tidak ada kendala dalam penggunaan sehari-hari.
+
 > [!WARNING]
-> **RC1 masih eksperimental.** Debian, Docker, dan aplikasi OpenGL dengan Adreno 640 berjalan pada perangkat prototipe. Kernel dan pemasang RC1 yang dibagikan di sini baru diuji di komputer. Proses boot dan pemulihan pada ponsel fisik belum diverifikasi. Menulis ke partisi `boot` dapat membuat ponsel gagal menyala. Hentikan proses jika Anda sudah memakai kernel kustom, belum memiliki cadangan terverifikasi di luar ponsel, atau tidak dapat melakukan pemulihan melalui USB Fastboot.
+> **Penulisan ke `boot` bisa membuat ponsel gagal menyala.** Proses penulisan dan pemulihan otomatis saat terjadi kesalahan pada pemasang Magisk baru diuji lewat simulasi. Jangan lanjutkan jika Anda memakai kernel kustom, tidak memiliki cadangan terverifikasi di luar ponsel, atau tidak dapat memulihkan perangkat melalui USB Fastboot.
 
 ## Pilih langkah awal
 
@@ -69,7 +71,7 @@ Setelah kontainer aktif, ikuti [panduan Debian](id/DEPLOY.md) untuk menyiapkan S
 
 ## Kompilasi dari Git
 
-Gunakan Ubuntu 22.04 x86_64 atau WSL 2 dengan Clang / LLD 14 dan Python 3.10+. Pasang [dependensi kompilasi](id/BUILD.md) dan sediakan ruang kosong setidaknya 12 GiB. Gunakan akun biasa di sistem berkas Linux karena ada tautan simbolis dan nama khusus Windows seperti `aux.c`. Di WSL, gunakan direktori home Linux. Repositori privat membutuhkan hak akses.
+Gunakan Ubuntu 22.04 x86_64 atau WSL 2 dengan Clang / LLD 14 dan Python 3.10+. Pasang [dependensi kompilasi](id/BUILD.md) dan sediakan ruang kosong setidaknya 12 GiB. Gunakan akun biasa di sistem berkas Linux karena ada tautan simbolis dan nama khusus Windows seperti `aux.c`. Di WSL, gunakan direktori home Linux.
 
 ```bash
 cd "$HOME"

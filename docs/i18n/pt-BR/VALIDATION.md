@@ -18,7 +18,7 @@
 - Os fontes originais e as adaptações geram avisos do compilador. As medições Qualcomm RTIC correspondentes não foram geradas. Outras cadeias de inicialização podem se comportar de forma diferente.
 - Os testes no computador não confirmam a ordem de carregamento real da MIUI, repouso prolongado, amplificadores de áudio, chamadas com SIM e dados móveis, comportamento térmico, regressões no leitor de digitais ou recuperação. O empacotamento sintético não demonstra que um modelo Magisk real vai iniciar.
 - A compilação de desenvolvimento difere no identificador de versão, na geração do volume e nos padrões de implantação. O VNC do modelo publicado só escuta no loopback do contêiner. O usuário administra autenticação SSH, autorizações do Droidspaces, início automático, rootfs e Mesa no aparelho.
-- Uma compilação independente passou. A reprodução binária em outros computadores, a inicialização temporária no aparelho e a escrita em partições ainda precisam ser testadas com esta versão.
+- A recompilação independente foi bem-sucedida. O mantenedor confirmou a inicialização e o uso diário do kernel RC1 publicado em um Mi 9. A reprodução binária entre computadores diferentes e a gravação pelo instalador do Magisk no aparelho ainda não foram verificadas.
 
 ## Privacidade
 

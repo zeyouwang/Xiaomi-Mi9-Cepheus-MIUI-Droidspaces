@@ -4,7 +4,7 @@
 
 **[下载唯一需要在手机里选择的 ZIP](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Magisk.zip)**　[校验清单](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/SHA256SUMS)　[安装器源码](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Installer-Source.zip)　[完整内核源码](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Developer.zip)
 
-这是供有恢复经验的用户试验的本地候选版，尚未在小米 9 上验证本包的安装、启动和恢复。**已经运行定制内核的手机请停在这里。** 如果你只想体验 Linux，也请先确认确实需要换内核。
+**维护者已在国行小米 9 上实测 RC1 内核，MIUI 启动和日常使用正常。** Magisk 直装包仍为实验版。写入和故障回滚仅在模拟器中验证，尚未在真机上演练从外部备份恢复。只有具备 USB Fastboot 恢复条件的用户才适合试用。**已经运行定制内核的手机请停在这里。** 如果只想使用 Linux，请先确认现有内核是否已经满足 Droidspaces 的要求。
 
 安装器从本机读取当前 boot，保留本机的 Magisk ramdisk，换入 `4.14.190-perf-mi9ds` 内核并更新镜像头和校验信息。无需自己提取、修补或上传 boot。它只负责装内核，Droidspaces、Debian 与桌面需另行部署。
 
@@ -72,4 +72,4 @@
 - 本包与 [Windows 预编译版](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Prebuilt.zip) 使用相同的公开内核。安装器不带 MIUI 镜像、私人启动文件或 Magisk 本体。安装不会自动重启，不注册开机写入任务。二次确认采用 [Magisk 模块操作入口](https://topjohnwu.github.io/Magisk/guides.html)。
 - 在电脑上用 ARM64 QEMU、模拟系统属性、虚拟 GPT 分区和合成 ramdisk 测试。正常写入后完整读回，AOSP 工具校验 boot 本地未签名描述符与摘要、内核和 ramdisk。虚拟分区两侧数据保持不变。校验通过不代表获得厂商签名。
 - 单次中途写入错误测试中，进程恢复了原来的 128 MiB，逐字节比对通过。持续注入写入错误时，安装器报告恢复未验证，阻止再次写入。断电、进程终止或硬件故障仍可能导致无法开机。Windows 导出测试使用离线模拟传输。
-- 未验证真机 Magisk 界面、实际系统权限、UFS 写入、RC1 冷启动和外部救机。此版本不能直接作为已通过真机验证的稳定包发布。保留 [电脑端工具和源码包](../README.md) 供复核。
+- 以上模拟测试未覆盖真机 Magisk 界面与权限、UFS 写入、故障回滚或从外部备份恢复。内核实测结果见[验证记录](STATUS.md)，另备有[电脑端工具和源码包](../README.md)。

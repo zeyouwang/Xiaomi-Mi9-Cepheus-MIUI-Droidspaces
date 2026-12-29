@@ -4,7 +4,9 @@
 
 [Release files](RELEASE.md) · [Checksums](../../../releases/v1.0.0-rc1/SHA256SUMS) · [Development phone notes](FIELD.md)
 
-**Result** — A clean Git checkout builds successfully. The Magisk installer, fault recovery and boot packaging were tested on a computer. No physical boot of this exact RC1 is on record. Keep development phone feedback separate from release validation.
+**RC1 kernel tested on a Xiaomi Mi 9.** The maintainer ran `4.14.190-perf-mi9ds` on the Chinese model (`cepheus`) with MIUI `V12.5.6.0.RFACNXM`. MIUI booted normally. Fingerprint unlock, cellular reception, Wi-Fi and voice calls all worked as expected, with no issues reported in daily use.
+
+A clean checkout builds successfully. The boot image was packaged and checked on a computer. The Magisk installer is experimental. Writes and rollback were tested in simulation only. Recovery from an external backup has not been tested on the phone.
 
 ## Rebuild results
 
@@ -36,7 +38,7 @@ ARM64 QEMU ran without networking or device passthrough. It used a virtual GPT, 
 | One write error | Recovery and readback were attempted. Offline comparison matched all 128 MiB of the original and repeat writes were blocked. |
 | Persistent errors | The installer reported unverified recovery, preserved state and refused another attempt. Power loss, process termination or hardware failure may still make recovery impossible. |
 
-The actual Magisk UI and privileges, UFS I/O, MIUI boot, restoration and hardware regressions still need testing. No corresponding Qualcomm RTIC measurements were generated. Internal verification does not provide a vendor signature. Removing a module cannot undo the write. Read [backup and recovery](MAGISK.md).
+The device report covers normal startup and daily use. Full checks of the Magisk interface and privileges, UFS writes, hardware regressions and recovery from an external backup are still pending. No corresponding Qualcomm RTIC measurements were generated. Internal verification does not provide a vendor signature. Removing a module cannot undo the write. Read [backup and recovery](MAGISK.md).
 
 ## Development phone
 

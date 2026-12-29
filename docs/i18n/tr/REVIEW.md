@@ -15,7 +15,7 @@
 | Kaynaklar | Dört arşiv doğrulandı. Altı gruptaki 147 yama öğesiyle yeniden oluşturulan 70.841 çekirdek ve 2.815 WLAN öğesi sabit ağaçla eşleşti. | Her dosyanın kökenini, lisansını, değişiklik bildirimini ve tarihini doğrulayın. [Kaynak tablosunu](SOURCES.md) ve ilgili kodu koruyun. |
 | Ekler | Altı dosyanın boyutları ve SHA-256 değerleri GitHub ile aynı. Dört ZIP’in iç listesi geçti. Açılan geliştirici paketi Git ile eşleşti. | Etiket, [sağlama listesi](../../../releases/v1.0.0-rc1/SHA256SUMS) ve özgün dosyalar arasında bağı koruyun. Eski bağlantıların hedefini değiştirmeyin. |
 | Yükleyici | Installer-Source ve sabit Prebuilt ZIP’inden çevrimdışı üretilen Magisk ZIP birebir aynı. | Kısa açıklama ile ön denetimde yedekleme zamanı farklı. [Kurulum kılavuzuna](MAGISK.md) göre ilk yeniden başlatmadan önce dışa aktarıp doğrulayın. Gelecek pakette kısa açıklamayı düzeltip tekrar sınayın. |
-| Telefon | İlk cihazın kullanım kaydı var. RC1 revizyon 2 yazma ve geri alma yalnız benzetimde denendi. | Deneysel etiketi koruyun. Aynı sürümle kurulum, soğuk açılış, kurtarma ve donanım kaydını [kontrol listesine](CHECKLIST.md) ekleyin. |
+| Telefon | RC1 çekirdeğiyle Mi 9’da MIUI normal açıldı ve günlük kullanımda sorun görülmedi. Yükleyicinin 2. revizyonunda yazma ve geri alma işlemleri yalnızca benzetimde sınandı. | Deneysel etiketi koruyun. Aynı sürümle kurulum, soğuk açılış, kurtarma ve donanım kaydını [kontrol listesine](CHECKLIST.md) ekleyin. |
 
 ## Ayrı yama paketinden derleme
 

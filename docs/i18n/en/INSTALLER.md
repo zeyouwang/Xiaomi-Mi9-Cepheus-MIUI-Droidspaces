@@ -2,7 +2,7 @@
 
 [English home](../README.en.md) · [Documentation](INDEX.md)
 
-These sources produce the on-device ZIP. **Never install this source archive in Magisk.** Building and auditing only require a computer. Physical acceptance tests remain outstanding.
+These sources produce the on-device ZIP. **Never install this source archive in Magisk.** The build and audit run on a computer. The on-device test of the RC1 kernel did not validate the installer’s write and recovery paths.
 
 ## Build from the RC1 packages
 

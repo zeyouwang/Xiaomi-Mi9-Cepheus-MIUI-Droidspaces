@@ -4,8 +4,10 @@
 
 Rilis ini untuk Xiaomi Mi 9 standar (`cepheus`) dengan MIUI Tiongkok `V12.5.6.0.RFACNXM` dan Android 11. Versi kernel dalam paket adalah `4.14.190-perf-mi9ds`.
 
+Pengelola menguji kernel RC1 ini pada Mi 9. MIUI menyala dengan normal. Buka kunci dengan sidik jari, penerimaan sinyal seluler, koneksi Wi-Fi, dan panggilan suara berfungsi normal. Tidak ada kendala dalam penggunaan sehari-hari.
+
 > [!WARNING]
-> **Rilis percobaan. Boot dan pemulihan dengan RC1 ini belum diuji pada ponsel fisik.** Periksa perangkat, firmware, dan salinan cadangan di luar ponsel. Jangan gunakan pemasang langsung jika sudah memakai kernel kustom. Menghapus modul tidak akan memulihkan partisi boot sebelumnya.
+> Pemasang Magisk masih eksperimental. Penulisan dan pemulihan otomatis baru diuji lewat simulasi. Pemulihan dari cadangan eksternal belum diuji pada ponsel. Periksa model, versi firmware, dan cadangan yang disimpan di luar ponsel. Jangan gunakan pemasang langsung jika sudah memakai kernel kustom. Menghapus modul tidak akan mengembalikan partisi `boot` sebelumnya.
 
 ## Daftar unduhan
 

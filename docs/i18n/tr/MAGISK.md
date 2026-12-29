@@ -5,7 +5,7 @@
 [Telefonda seçilecek ZIP](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Magisk.zip) · [Sağlama toplamları](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/SHA256SUMS) · [Yükleyici kaynakları](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Installer-Source.zip) · [Çekirdeğin tüm kaynakları](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Developer.zip) · [Yayın öncesi inceleme](REVIEW.md)
 
 > [!WARNING]
-> Bu deneysel yükleyici, telefonunu USB Fastboot üzerinden kendi başına kurtarabilen kullanıcılar içindir. Bu RC1 sürümünün kurulumu, açılışı ve kurtarılması fiziksel bir telefonda henüz doğrulanmadı. Özel çekirdek kullanıyorsanız burada durun. Yalnızca Linux istiyorsanız önce mevcut çekirdeğin Droidspaces gereksinimlerini karşılayıp karşılamadığını denetleyin.
+> **RC1 çekirdeğiyle Mi 9’da MIUI açılışı ve günlük kullanım sorunsuzdu.** Magisk yükleyicisi deneyseldir. Yazma ve geri alma yalnızca benzetimde sınandı. Yalnızca USB Fastboot ile kurtarma yapabiliyorsanız devam edin. Özel çekirdek kullanıyorsanız burada durun. Yalnızca Linux istiyorsanız önce mevcut çekirdeğin Droidspaces gereksinimlerini karşılayıp karşılamadığını denetleyin.
 
 Yükleyici mevcut boot bölümünü okur, Magisk ramdisk’ini korur, çekirdeği `4.14.190-perf-mi9ds` ile değiştirir ve başlıkla doğrulama verilerini günceller. Kişisel boot imajınızı ayıklamanız, yamalamanız veya yüklemeniz gerekmez. Droidspaces, Debian ve masaüstü [ayrı kurulur](DEPLOY.md).
 

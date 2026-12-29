@@ -4,7 +4,7 @@
 
 Kaynak paketi `cepheus` çekirdeğinin tamamını, ayrı WLAN sürücüsünü, uyarlama yamalarını, çevrimdışı derleme araçlarını ve dağıtım örneklerini içerir. Hedef Çin MIUI `V12.5.6.0.RFACNXM`, Android 11, Magisk 31.1 ve Droidspaces 7.6.0’dır. Bu pakette doğrudan yazılabilir imaj bulunmaz.
 
-**Durum** — `4.14.190-perf-mi9ds` sürümü bilgisayarda derlendi. Modül eşleşmesi, aygıt ağaçları ve yapay açılış imajı paketlemesi kontrol edildi. Önceki geliştirme sürümünde bir cihazda MIUI, Debian ve masaüstü çalıştı. RC1 fiziksel cihazda denenmedi. Başka telefonlar, aynı platformdaki modeller ve diğer yazılımlar için açılış garantisi yoktur.
+**RC1 çekirdeği `4.14.190-perf-mi9ds`** bilgisayarda derlendi. Modül uyumluluğu, aygıt ağaçları ve sentetik açılış imajının paketlenmesi denetlendi. Geliştirici Çin sürümü bir Mi 9’da MIUI açılışının ve günlük kullanımın sorunsuz olduğunu doğruladı. Diğer telefon ve yazılım sürümleri ayrı ayrı sınanmalı.
 
 ## Hızlı başlangıç
 

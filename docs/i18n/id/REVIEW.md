@@ -15,7 +15,7 @@
 | Asal dan rekonstruksi | Empat arsip asli lolos. Enam kelompok patch mencakup 147 entri. Hasil 70.841 entri kernel dan 2.815 WLAN cocok dengan pohon acuan. | Pastikan asal, lisensi, tanda perubahan dan tanggal tiap berkas. Pertahankan [tabel asal](SOURCES.md) dan sumber terkait. |
 | Lampiran | Ukuran dan SHA-256 enam aset cocok dengan GitHub. Daftar internal empat ZIP lolos. Paket Developer setelah diekstrak cocok dengan Git. | Pertahankan hubungan tag, [daftar hash](../../../releases/v1.0.0-rc1/SHA256SUMS), dan lampiran asli. Jangan mengganti isi di balik tautan unduhan lama. |
 | Pemasang | Rekonstruksi luring dari Installer-Source dan Prebuilt tetap menghasilkan ZIP Magisk yang identik. | Deskripsi ringkas dan pemeriksaan awal berbeda dalam waktu pencadangan. Ikuti [panduan](MAGISK.md) dan verifikasi salinan luar sebelum mulai ulang pertama. Selaraskan deskripsi dan uji lagi pada paket berikut. |
-| Perangkat fisik | Ada pengalaman prototipe. Penulisan dan pemulihan RC1 revisi 2 hanya disimulasikan. | Pertahankan penanda percobaan. Dokumentasikan pemasangan, boot dingin, pemulihan dan regresi perangkat keras versi yang sama dengan [daftar pemeriksaan](CHECKLIST.md). |
+| Perangkat fisik | Pengelola mengonfirmasi bahwa MIUI menyala dan berfungsi normal pada Mi 9 dengan kernel RC1. Penulisan dan pemulihan otomatis oleh pemasang revisi 2 baru diuji lewat simulasi. | Pertahankan penanda percobaan. Dokumentasikan pemasangan, boot dingin, pemulihan dan regresi perangkat keras versi yang sama dengan [daftar pemeriksaan](CHECKLIST.md). |
 
 ## Kompilasi dari paket patch terpisah
 

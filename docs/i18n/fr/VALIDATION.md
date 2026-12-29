@@ -18,7 +18,7 @@
 - Les sources d’origine et les portages entraînent des avertissements du compilateur. Les mesures Qualcomm RTIC correspondantes n’ont pas été générées. D’autres chaînes de démarrage peuvent réagir différemment.
 - Les essais sur ordinateur ne permettent pas de confirmer l’ordre réel de chargement sous MIUI, la veille prolongée, les amplificateurs audio, les appels SIM et les données mobiles, le comportement thermique, l’absence de régression du lecteur d’empreintes ou la restauration. Une image synthétique ne permet pas de conclure qu’un vrai modèle Magisk démarrera.
 - La compilation de développement diffère par l’identifiant de version, la génération du volume et certains réglages de déploiement. Le modèle VNC publié n’écoute que sur l’interface de bouclage du conteneur. L’utilisateur gère l’authentification SSH, l’autorisation Droidspaces, le démarrage automatique, le rootfs et Mesa sur l’appareil.
-- Une compilation indépendante a réussi. La reproductibilité binaire entre ordinateurs, le démarrage temporaire sur appareil physique et l’écriture des partitions restent à vérifier pour cette version.
+- La recompilation indépendante a réussi. Le mainteneur a testé le démarrage et l’utilisation quotidienne du noyau RC1 publié sur un Mi 9. La reproductibilité binaire entre ordinateurs et l’écriture par l’installateur Magisk sur un téléphone restent à vérifier.
 
 ## Confidentialité
 

@@ -5,7 +5,7 @@
 [Magisk ZIP](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Magisk.zip) · [Checksums](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/SHA256SUMS) · [Installer source](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Installer-Source.zip) · [Kernel source](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Developer.zip) · [Test results](STATUS.md) · [Release review](REVIEW.md)
 
 > [!WARNING]
-> This is an experimental installer for people who can recover their own phone over USB Fastboot. **Boot and recovery with this exact RC1 remain untested on a physical phone.** If you only want Debian and your kernel already passes the Droidspaces checks, [skip kernel installation](DEPLOY.md). Stop if you already use a custom kernel.
+> **The maintainer confirmed normal MIUI startup and daily use of the RC1 kernel on a Mi 9.** The Magisk installer remains experimental. Its write and rollback tests used a simulator. Only proceed if you can recover your device over USB Fastboot. If you only want Debian and your kernel already passes the Droidspaces checks, [skip kernel installation](DEPLOY.md). Stop if you already use a custom kernel.
 
 ## Before choosing a ZIP
 

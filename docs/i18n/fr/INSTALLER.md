@@ -2,7 +2,7 @@
 
 [Accueil en français](../README.fr.md) · [Sommaire des guides](INDEX.md)
 
-Ces sources servent à produire le ZIP destiné au téléphone. **N’installez jamais cette archive de sources dans Magisk.** Un ordinateur suffit pour compiler et auditer. Les essais de réception sur appareil physique restent à faire.
+Ces sources servent à produire le ZIP destiné au téléphone. **N’installez jamais cette archive de sources dans Magisk.** La compilation et l’audit se font sur ordinateur. Le noyau RC1 a été testé sur le téléphone. L’écriture et la restauration par l’installateur ont uniquement fait l’objet de simulations.
 
 ## Compiler à partir des paquets RC1
 

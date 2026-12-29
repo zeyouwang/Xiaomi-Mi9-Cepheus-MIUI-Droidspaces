@@ -4,8 +4,10 @@
 
 Cette version vise le Xiaomi Mi 9 standard (`cepheus`) sous MIUI pour la Chine continentale `V12.5.6.0.RFACNXM` et Android 11. Le noyau fourni est `4.14.190-perf-mi9ds`.
 
+Le mainteneur a testé ce noyau RC1 sur un Mi 9. MIUI a démarré normalement. Le déverrouillage par empreinte digitale, la réception du réseau mobile, le Wi-Fi et les appels vocaux ont fonctionné sans problème au quotidien.
+
 > [!WARNING]
-> **Version expérimentale. Le démarrage et la restauration avec cette version précise de RC1 restent à tester sur un appareil physique.** Vérifiez le modèle et le micrologiciel. Conservez une sauvegarde vérifiée hors du téléphone. L’installation directe est incompatible avec un noyau personnalisé déjà en place. La suppression du module ne restaure pas la partition boot précédente.
+> L’installateur Magisk reste expérimental. L’écriture et le retour en arrière ont été testés uniquement en simulation. La restauration depuis une sauvegarde externe reste à vérifier sur le téléphone. Vérifiez le modèle, le micrologiciel et la sauvegarde conservée hors du téléphone. N’utilisez pas l’installateur direct si vous avez déjà un noyau personnalisé. La suppression du module ne restaure pas la partition `boot` d’origine.
 
 ## Téléchargements
 

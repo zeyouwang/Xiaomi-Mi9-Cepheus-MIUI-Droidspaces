@@ -12,14 +12,18 @@
   <a href="docs/i18n/README.fr.md">Français</a>
 </p>
 
-小米 9 照常启动 MIUI，Debian 在后台运行。在电脑上用 SSH 管理服务，通过 VNC 打开中文 XFCE 桌面。这个仓库记录了内核适配、开机驱动加载和容器部署的完整过程，并提供配套源码、补丁与工具。
+小米 9 照常启动 MIUI，Debian 在后台运行。在电脑上用 SSH 管理服务，通过 VNC 打开中文 XFCE 桌面。这个仓库记录了内核适配、开机驱动加载和容器部署的完整过程，并提供配套源码、补丁与工具。实机笔记还记录了 Docker 的运行情况和 Adreno 640 的 OpenGL 硬件加速测试。
 
 **[中文文档目录](docs/i18n/zh/INDEX.md)** · [下载 RC1](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/tag/v1.0.0-rc1) · [安装与恢复](docs/MAGISK.md) · [配套软件下载](#配套软件下载) · [本机编译](source/docs/BUILD.md) · [实机开发笔记](notes/README.md) · [验证记录](docs/STATUS.md) · [公开前复核](docs/RELEASE-REVIEW.md)
 
+**小米 9 真机实测通过**　维护者在国行小米 9（`cepheus`，MIUI `V12.5.6.0.RFACNXM`）上测试了 RC1 内核 `4.14.190-perf-mi9ds`。MIUI 启动、指纹解锁、蜂窝信号、Wi-Fi 连接和通话均正常，日常使用未发现异常。
+
+**RC1 kernel tested on a Xiaomi Mi 9.** MIUI booted normally. Fingerprint unlock, cellular reception, Wi-Fi and calls worked in daily use.
+
 > [!WARNING]
-> **RC1 是实验版本。** 原型机上运行过 Debian、Docker 和使用 Adreno 640 的 OpenGL 应用。RC1 内核与安装器只完成了电脑端验证，尚未在真机上验证启动和恢复。写入 boot 有无法开机的风险。已经换过内核、缺少可核对的外部备份或没有 USB Fastboot 恢复条件时，请勿写入。
+> **写入 `boot` 可能导致手机无法启动。** Magisk 直装包的写入和故障回滚仅在模拟器中验证。已换过内核、没有经核验的机外备份，或无法通过 USB Fastboot 恢复时，请勿写入。
 >
-> **Experimental build for the Chinese Mi 9 only.** The RC1 installer writes the boot partition after confirmation. The exact release has not been boot-tested on a physical phone. Keep a verified off-device backup.
+> **Before writing `boot`**, verify your off-device backup and USB Fastboot recovery options. The Magisk installer’s write and rollback tests used a simulator.
 
 ## 先选入口
 
@@ -73,7 +77,7 @@ SHA-256  2166d5e4d64c6693c369c1e7b3b93b5271a3078af09d1721b6ca5da011c9c978
 
 ## 从 Git 仓库构建
 
-参考系统为 Ubuntu 22.04 x86_64 或 WSL 2，Clang / LLD 14，Python 3.10+。先按[构建环境说明](source/docs/BUILD.md)安装工具，预留至少 12 GiB。请在 Linux 文件系统中克隆。内核含有 Windows 保留文件名（例如 `aux.c`）以及符号链接，直接检出到 NTFS 可能失败。WSL 2 用户请在 Linux 家目录中运行下方命令。私有仓库需要有权限的 GitHub 账号。
+参考系统为 Ubuntu 22.04 x86_64 或 WSL 2，Clang / LLD 14，Python 3.10+。先按[构建环境说明](source/docs/BUILD.md)安装工具，预留至少 12 GiB。请在 Linux 文件系统中克隆。内核含有 Windows 保留文件名（例如 `aux.c`）以及符号链接，直接检出到 NTFS 可能失败。WSL 2 用户请在 Linux 家目录中运行下方命令。
 
 ```bash
 cd "$HOME"

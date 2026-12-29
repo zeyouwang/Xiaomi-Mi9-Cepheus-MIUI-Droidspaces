@@ -15,7 +15,7 @@
 | Provenance | Four original archives passed checks. Six patch groups covering 147 paths reproduced 70,841 kernel and 2,815 WLAN entries matching the pinned source. | Check each file’s origin, terms, modification notice and date. Preserve the [source table](SOURCES.md) and corresponding code. |
 | Uploaded assets | Six sizes and SHA-256 digests matched GitHub. All four ZIP inventories passed. The unpacked Developer kit matched Git. | Keep the tag, [checksum list](../../../releases/v1.0.0-rc1/SHA256SUMS) and original attachments aligned. Preserve files behind existing download links. |
 | Installer | Offline rebuild from Installer-Source and the pinned Prebuilt ZIP yielded an identical Magisk ZIP. | The short module description and preflight output differ on backup timing. Follow [the guide](MAGISK.md) and verify an external copy before the first reboot. Align the short description and retest in the next package. |
-| Hardware | The prototype has usage records. Revision 2 writes and rollback were tested only in simulation. | Keep the experimental label. Collect exact-version installation, cold boot, recovery and hardware regression records using the [checklist](CHECKLIST.md). |
+| Hardware | The maintainer confirmed that the RC1 kernel boots MIUI and works in daily use on a Mi 9. Revision 2 installer writes and rollback were tested only in simulation. | Keep the experimental label. Collect exact-version installation, cold boot, recovery and hardware regression records using the [checklist](CHECKLIST.md). |
 
 ## Build from the separate patch kit
 

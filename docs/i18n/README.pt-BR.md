@@ -12,12 +12,14 @@
   <a href="README.fr.md">Français</a>
 </p>
 
-O telefone continua iniciando a MIUI. O Debian roda em segundo plano no Droidspaces. Pelo computador, você pode gerenciar serviços via SSH ou acessar o XFCE em chinês por VNC. Este repositório reúne o código do kernel adaptado, as mudanças no carregamento inicial dos drivers, os patches, as ferramentas de compilação e as notas de implantação.
+O telefone continua iniciando a MIUI. O Debian roda em segundo plano no Droidspaces. Pelo computador, você pode gerenciar serviços via SSH ou acessar o XFCE em chinês por VNC. Este repositório reúne o código do kernel adaptado, as mudanças no carregamento inicial dos drivers, os patches, as ferramentas de compilação e as notas de implantação. As notas de uso também descrevem o funcionamento do Docker e os testes de aceleração de OpenGL com a GPU Adreno 640.
 
 **[Todos os guias em português](pt-BR/INDEX.md)** · [Versão RC1](pt-BR/RELEASE.md) · [Instalação e recuperação](pt-BR/MAGISK.md) · [Downloads complementares](#downloads-complementares) · [Guia de compilação](pt-BR/BUILD.md) · [Testes no aparelho](pt-BR/FIELD.md) · [Resultados](pt-BR/STATUS.md) · [Revisão antes da publicação](pt-BR/REVIEW.md)
 
+**Kernel RC1 testado em um Xiaomi Mi 9.** O mantenedor usou o kernel publicado `4.14.190-perf-mi9ds` em um Mi 9 chinês (`cepheus`) com MIUI `V12.5.6.0.RFACNXM`. A MIUI iniciou normalmente. O desbloqueio por impressão digital, a recepção do sinal de celular, o Wi-Fi e as chamadas de voz funcionaram sem problemas no uso diário.
+
 > [!WARNING]
-> **A RC1 é experimental.** O protótipo executou Debian, Docker e aplicativos OpenGL na Adreno 640. O kernel e o instalador exatos desta RC1 só foram testados no computador. A inicialização e a recuperação em um aparelho físico ainda não foram verificadas. Gravar a partição `boot` pode impedir que o telefone inicie. Pare se já usa um kernel personalizado, se não tem uma cópia verificada fora do aparelho ou se não consegue restaurá-lo via Fastboot por USB.
+> **Gravar a partição `boot` pode impedir a inicialização do aparelho.** A gravação e a reversão em caso de falha pelo instalador do Magisk foram testadas apenas em simulação. Não prossiga se já usa um kernel personalizado, se não tem um backup verificado fora do telefone ou se não consegue fazer a recuperação pelo Fastboot via USB.
 
 ## Por onde começar
 
@@ -69,7 +71,7 @@ Quando o contêiner iniciar, siga o [guia do Debian](pt-BR/DEPLOY.md) para confi
 
 ## Compilação a partir do Git
 
-Use Ubuntu 22.04 x86_64 ou WSL 2 com Clang / LLD 14 e Python 3.10 ou superior. Instale as [dependências de compilação](pt-BR/BUILD.md) e reserve pelo menos 12 GiB. Trabalhe como usuário comum em um sistema de arquivos Linux. O código contém links simbólicos e nomes reservados no Windows, como `aux.c`. No WSL, clone no diretório pessoal do Linux. Um repositório privado exige acesso autorizado.
+Use Ubuntu 22.04 x86_64 ou WSL 2 com Clang / LLD 14 e Python 3.10 ou superior. Instale as [dependências de compilação](pt-BR/BUILD.md) e reserve pelo menos 12 GiB. Trabalhe como usuário comum em um sistema de arquivos Linux. O código contém links simbólicos e nomes reservados no Windows, como `aux.c`. No WSL, clone no diretório pessoal do Linux.
 
 ```bash
 cd "$HOME"

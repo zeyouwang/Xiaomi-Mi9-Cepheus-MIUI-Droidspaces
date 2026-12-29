@@ -4,7 +4,7 @@
 
 Paket sumber RC1 memuat seluruh kernel `cepheus`, sumber WLAN terpisah, patch penyesuaian, alat kompilasi luring, dan contoh penerapan. Targetnya MIUI Tiongkok `V12.5.6.0.RFACNXM`, Android 11, Magisk 31.1, dan Droidspaces 7.6.0. Paket sumber tidak menyertakan citra siap tulis.
 
-**Status** — Kernel rilis `4.14.190-perf-mi9ds` berhasil dikompilasi di komputer. Pemeriksaan modul, pohon perangkat, dan pengemasan boot simulasi berhasil. Versi pengembangan terdahulu menjalankan MIUI, Debian, dan desktop pada satu ponsel. RC1 ini belum diuji pada perangkat fisik. Model lain, ponsel dengan platform serupa, dan firmware lain memerlukan pengujian tersendiri.
+**Kernel RC1 `4.14.190-perf-mi9ds`** berhasil dikompilasi. Kompatibilitas modul, pohon perangkat, dan pengemasan citra boot sintetis telah diperiksa di komputer. Pengelola mengonfirmasi bahwa MIUI menyala dan berfungsi normal pada Mi 9 versi Tiongkok. Model dan firmware lain memerlukan pengujian tersendiri.
 
 ## Mulai cepat
 

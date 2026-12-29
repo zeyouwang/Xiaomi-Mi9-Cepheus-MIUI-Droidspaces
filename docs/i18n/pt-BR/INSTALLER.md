@@ -2,7 +2,7 @@
 
 [Início em português](../README.pt-BR.md) · [Índice da documentação](INDEX.md)
 
-Estes fontes geram o ZIP usado no telefone. **Nunca instale o arquivo de código-fonte no Magisk.** Basta um computador para compilar e auditar. Os testes de aceitação em um telefone físico ainda estão pendentes.
+Estes fontes geram o ZIP usado no telefone. **Nunca instale o arquivo de código-fonte no Magisk.** A compilação e a auditoria são feitas no computador. O kernel RC1 foi testado no aparelho. A gravação e a recuperação pelo instalador foram testadas apenas em simulação.
 
 ## Compilar com os pacotes RC1
 

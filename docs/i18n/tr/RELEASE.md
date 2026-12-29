@@ -4,8 +4,10 @@
 
 Bu sürüm, Çin için dağıtılan MIUI `V12.5.6.0.RFACNXM` ve Android 11 kullanan standart Xiaomi Mi 9 (`cepheus`) içindir. Paketteki çekirdek `4.14.190-perf-mi9ds` sürümüdür.
 
+Geliştirici bu RC1 çekirdeğini bir Mi 9’da denedi. MIUI normal açıldı. Parmak iziyle kilit açma, hücresel sinyal alımı, Wi-Fi bağlantısı ve sesli aramalar sorunsuz çalıştı. Günlük kullanımda sorun görülmedi.
+
 > [!WARNING]
-> **Deneysel sürüm. Bu RC1 ile fiziksel telefonda açılış ve kurtarma henüz doğrulanmadı.** Cihazı, yazılım sürümünü ve telefon dışındaki yedeği doğrulayın. Özel çekirdek kullanıyorsanız doğrudan kurulum paketini çalıştırmayın. Modülü kaldırmak eski boot bölümünü geri yüklemez.
+> Magisk yükleyicisi deneyseldir. Yazma ve hatadan sonra geri alma işlemleri yalnızca benzetimde sınandı. Harici yedekten kurtarma telefonda denenmedi. Modeli, yazılım sürümünü ve telefon dışında sakladığınız yedeği doğrulayın. Özel çekirdek kullanıyorsanız doğrudan yükleme paketini çalıştırmayın. Modülü kaldırmak eski `boot` bölümünü geri yüklemez.
 
 ## Dosyalar
 

@@ -4,7 +4,9 @@
 
 [Sürüm dosyaları](RELEASE.md) · [Sağlama toplamları](../../../releases/v1.0.0-rc1/SHA256SUMS) · [Geliştirme cihazı notları](FIELD.md)
 
-**Sonuç** — Temiz Git kopyasından derleme tamamlandı. RC1’in Magisk yükleyicisi, hata sonrası kurtarması ve paketlemesi bilgisayarda denendi. Bu sürümün fiziksel telefon açılış kaydı yoktur. İlk cihazdaki kullanım geri bildirimini RC1 testlerinden ayrı değerlendirin.
+**RC1 çekirdeği Xiaomi Mi 9 üzerinde denendi.** Projeyi sürdüren geliştirici, yayımlanan `4.14.190-perf-mi9ds` çekirdeğini Çin sürümü Mi 9’da (`cepheus`, MIUI `V12.5.6.0.RFACNXM`) test etti. MIUI normal açıldı. Parmak iziyle kilit açma, hücresel sinyal alımı, Wi-Fi bağlantısı ve sesli aramalar sorunsuz çalıştı. Günlük kullanımda sorun görülmedi.
+
+Temiz bir Git kopyasından derleme başarılı oldu. Açılış imajı bilgisayarda paketlendi ve denetlendi. Magisk yükleyicisi deneyseldir. Yazma ve hatadan sonra geri alma işlemleri yalnızca benzetimde sınandı. Harici yedekten kurtarma telefonda denenmedi.
 
 ## Derleme sonuçları
 
@@ -36,7 +38,7 @@ ARM64 QEMU, ağ veya fiziksel aygıt aktarımı olmadan sanal GPT, taklit Androi
 | Tek yazma hatası | Kurtarma ve geri okuma sonrasında 128 MiB özgün veri çevrimdışı birebir karşılaştırıldı. Tekrar yazma engellendi. |
 | Sürekli hata | Kurtarmanın doğrulanmadığı bildirildi, durum saklandı ve yeni deneme reddedildi. Güç kesilmesi, süreç sonlanması veya donanım arızasından kurtulma garanti edilemez. |
 
-Gerçek Magisk arayüzü ve izinleri, UFS erişimi, MIUI açılışı, kurtarma ve donanım gerileme testleri bekliyor. Uyumlu Qualcomm RTIC ölçümleri üretilmedi. İç doğrulama üretici imzası sağlamaz. Modülü kaldırmak yazmayı geri almaz. [Yedekleme ve kurtarma kılavuzunu](MAGISK.md) okuyun.
+Cihaz testi normal açılışı ve günlük kullanımı kapsıyor. Magisk arayüzü ve izinleri, UFS yazımı, donanım regresyonları ve harici yedekten kurtarma ayrıca sınanmalı. Uyumlu Qualcomm RTIC ölçümleri üretilmedi. İç doğrulama üretici imzası sağlamaz. Modülü kaldırmak yazmayı geri almaz. [Yedekleme ve kurtarma kılavuzunu](MAGISK.md) okuyun.
 
 ## Geliştirme cihazı
 

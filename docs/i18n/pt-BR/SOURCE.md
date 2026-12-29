@@ -4,7 +4,7 @@
 
 O kit traz o kernel completo do `cepheus`, os fontes de WLAN em separado, os patches de adaptação, as ferramentas de compilação offline e exemplos de implantação. Destina-se à MIUI da China continental `V12.5.6.0.RFACNXM`, Android 11, Magisk 31.1 e Droidspaces 7.6.0. O kit não contém uma imagem pronta para gravação.
 
-**Situação dos testes** — O kernel `4.14.190-perf-mi9ds` passou pela compilação no computador, pela conferência de módulos e árvores de dispositivos e pela geração de uma imagem boot sintética. Um telefone de desenvolvimento executou MIUI, Debian e desktop com uma compilação anterior. A inicialização desta versão exata em hardware ainda não foi testada. A compatibilidade com outros aparelhos, inclusive os que usam o mesmo SoC, e com outros firmwares é desconhecida.
+**O kernel RC1 `4.14.190-perf-mi9ds`** passou pela compilação, pela verificação de compatibilidade dos módulos e das árvores de dispositivos e pela montagem de uma imagem de inicialização sintética. O mantenedor confirmou a inicialização normal da MIUI e o uso diário em um Mi 9 chinês. Outros aparelhos e versões de firmware exigem testes próprios.
 
 ## Primeiros passos
 

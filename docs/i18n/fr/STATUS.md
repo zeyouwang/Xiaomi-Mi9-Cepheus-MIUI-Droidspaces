@@ -4,7 +4,9 @@
 
 [Fichiers de la version](RELEASE.md) · [Empreintes](../../../releases/v1.0.0-rc1/SHA256SUMS) · [Notes sur le téléphone de développement](FIELD.md)
 
-**Bilan** — La compilation depuis une copie Git propre a réussi. L’installateur Magisk, la récupération après erreur et la création de l’image boot ont été testés sur ordinateur. Aucun démarrage de cette version précise de RC1 sur appareil physique n’est documenté. Distinguez les retours sur le téléphone de développement de la validation de la version distribuée.
+**Noyau RC1 testé sur un Xiaomi Mi 9.** Le mainteneur a testé le noyau publié `4.14.190-perf-mi9ds` sur un Mi 9 destiné au marché chinois (`cepheus`), sous MIUI `V12.5.6.0.RFACNXM`. MIUI a démarré normalement. Le déverrouillage par empreinte digitale, la réception du réseau mobile, le Wi-Fi et les appels vocaux ont fonctionné sans problème au quotidien.
+
+La compilation à partir d’une copie Git propre a réussi. L’image de démarrage a été préparée et vérifiée sur ordinateur. L’installateur Magisk reste expérimental. L’écriture et le retour en arrière ont été testés uniquement en simulation. La restauration depuis une sauvegarde externe reste à vérifier sur le téléphone.
 
 ## Résultats de la recompilation
 
@@ -36,7 +38,7 @@ QEMU ARM64 a fonctionné sans réseau ni accès direct aux périphériques physi
 | Erreur d’écriture ponctuelle | Une restauration suivie d’une relecture a été tentée. La comparaison hors ligne a confirmé la concordance des 128 MiB d’origine et les nouvelles écritures ont été bloquées. |
 | Erreurs persistantes | L’installateur a signalé une restauration non vérifiée, conservé l’état et refusé une nouvelle tentative. Une coupure de courant, l’arrêt du processus ou une panne matérielle peuvent toujours empêcher la restauration. |
 
-L’interface réelle de Magisk, ses privilèges, les entrées-sorties UFS, le démarrage de MIUI, la restauration et les régressions matérielles restent à tester. Les mesures Qualcomm RTIC correspondantes n’ont pas été générées. La vérification interne ne fournit aucune signature du constructeur. Retirer un module n’annule pas l’écriture. Lisez le guide de [sauvegarde et restauration](MAGISK.md).
+Le test sur appareil porte sur le démarrage normal et l’utilisation quotidienne. L’interface et les autorisations de Magisk, l’écriture sur mémoire UFS, les essais de régression matérielle et la restauration depuis une sauvegarde externe restent à vérifier séparément. Les mesures Qualcomm RTIC correspondantes n’ont pas été générées. La vérification interne ne fournit aucune signature du constructeur. Retirer un module n’annule pas l’écriture. Lisez le guide de [sauvegarde et restauration](MAGISK.md).
 
 ## Téléphone de développement
 

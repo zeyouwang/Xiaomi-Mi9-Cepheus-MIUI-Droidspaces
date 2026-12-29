@@ -18,7 +18,7 @@
 - Hem özgün hem uyarlanmış kod derleyici uyarıları üretiyor. Uyumlu Qualcomm RTIC ölçümleri oluşturulmadı. Başka açılış zincirlerinin davranışı belirsizdir.
 - Bilgisayarda gerçek MIUI yükleme sırası, uzun bekleme, ses yükselteci, SIM araması, mobil veri, ısı yönetimi, parmak izi gerilemeleri veya hata sonrası kurtarma doğrulanamaz. Yapay paketleme, gerçek Magisk şablonuyla açılışı kanıtlamaz.
 - İlk çalışma ile dağıtım sürümünün sürüm adı, birim üretimi ve varsayılanları farklıdır. VNC şablonu yalnız kapsayıcının geri döngü adresinde dinler. SSH kimlik doğrulaması, Droidspaces izni, otomatik başlatma, rootfs ve Mesa yönetimi cihazda yapılır.
-- Bağımsız derleme başarılı oldu. Farklı bilgisayarlarda birebir ikili tekrar, fiziksel deneme açılışı ve bölüm yazımı RC1 için henüz sınanmadı.
+- Bağımsız derleme başarılı oldu. Geliştirici, yayımlanan RC1 çekirdeğinin Mi 9’da normal açıldığını ve çalıştığını doğruladı. Farklı bilgisayarlarda aynı ikili çıktıyı üretme ve Magisk yükleyicisinin gerçek cihaza yazma işlemi henüz doğrulanmadı.
 
 ## Gizlilik
 

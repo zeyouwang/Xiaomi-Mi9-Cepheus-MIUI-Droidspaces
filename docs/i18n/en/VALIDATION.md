@@ -18,7 +18,7 @@
 - Upstream and ported sources emit compiler warnings. Matching Qualcomm RTIC measurements were not generated. Other boot chains may behave differently.
 - Host tests cannot confirm real MIUI loading order, long standby, audio amplifiers, SIM calls and mobile data, thermal behavior, fingerprint regressions or recovery. Synthetic packaging cannot demonstrate that a real Magisk template will boot.
 - The development build differs in version identifier, volume generation and deployment defaults. The release VNC template listens only on the container loopback. Users manage SSH authentication, Droidspaces authorization, autostart, rootfs and Mesa on the device.
-- An independent build passed. Cross-host binary reproducibility, physical trial boot and partition writes have yet to be tested for this release.
+- A separate rebuild passed. The maintainer confirmed that the released RC1 kernel boots and works normally on a Mi 9. Reproducible builds across hosts and real-device writes with the Magisk installer remain unverified.
 
 ## Privacy
 

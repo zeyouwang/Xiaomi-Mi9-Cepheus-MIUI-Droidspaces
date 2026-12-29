@@ -2,7 +2,7 @@
 
 [Beranda Indonesia](../README.id.md) · [Daftar panduan](INDEX.md)
 
-Sumber ini menghasilkan ZIP untuk ponsel. **Jangan memasang ZIP sumber melalui Magisk.** Kompilasi dan audit hanya memerlukan komputer. Uji penerimaan di perangkat fisik belum dilakukan.
+Sumber ini menghasilkan ZIP untuk ponsel. **Jangan memasang ZIP sumber melalui Magisk.** Kompilasi dan audit dilakukan di komputer. Kernel RC1 sudah diuji pada ponsel, sedangkan penulisan dan pemulihan oleh pemasang baru diuji lewat simulasi.
 
 ## Membuat ulang dari paket RC1
 

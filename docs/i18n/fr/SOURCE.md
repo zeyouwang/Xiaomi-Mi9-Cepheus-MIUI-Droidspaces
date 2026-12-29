@@ -4,7 +4,7 @@
 
 Le kit de sources comprend le noyau complet de `cepheus`, les sources WLAN séparées, les correctifs de portage, les outils de compilation hors ligne et des exemples de déploiement. Il cible MIUI pour la Chine continentale `V12.5.6.0.RFACNXM`, Android 11, Magisk 31.1 et Droidspaces 7.6.0. Il ne contient aucune image à flasher.
 
-**État des essais** — Le noyau de la version `4.14.190-perf-mi9ds` a passé la compilation sur ordinateur, la vérification de la compatibilité des modules, les contrôles des arbres de périphériques et la création d’une image boot synthétique. Un téléphone de développement a fait tourner MIUI, Debian et un bureau avec une compilation antérieure. Le démarrage de cette version précise reste à tester sur le matériel. La compatibilité avec d’autres téléphones, y compris ceux équipés du même SoC, et d’autres micrologiciels est inconnue.
+**Le noyau RC1 `4.14.190-perf-mi9ds`** a passé les vérifications sur ordinateur portant sur la compilation, la compatibilité des modules, les arbres de périphériques et la création d’une image de démarrage synthétique. Le mainteneur a confirmé le démarrage normal de MIUI et le bon fonctionnement au quotidien sur un Mi 9 destiné au marché chinois. Les autres appareils et micrologiciels nécessitent des essais distincts.
 
 ## Prise en main
 

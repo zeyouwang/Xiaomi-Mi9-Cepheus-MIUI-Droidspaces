@@ -12,12 +12,14 @@
   <strong>Français</strong>
 </p>
 
-Le téléphone démarre toujours sous MIUI. Debian fonctionne en arrière-plan dans Droidspaces. Depuis un ordinateur, vous pouvez administrer les services en SSH ou ouvrir le bureau XFCE en chinois via VNC. Ce dépôt regroupe le portage du noyau, le chargement des pilotes au démarrage, les correctifs, les outils de compilation et les notes de déploiement.
+Le téléphone démarre toujours sous MIUI. Debian fonctionne en arrière-plan dans Droidspaces. Depuis un ordinateur, vous pouvez administrer les services en SSH ou ouvrir le bureau XFCE en chinois via VNC. Ce dépôt regroupe le portage du noyau, le chargement des pilotes au démarrage, les correctifs, les outils de compilation et les notes de déploiement. Les notes sur les essais décrivent aussi le fonctionnement de Docker et l’accélération matérielle d’OpenGL avec le GPU Adreno 640.
 
 **[Tous les guides en français](fr/INDEX.md)** · [Version RC1](fr/RELEASE.md) · [Installation et restauration](fr/MAGISK.md) · [Téléchargements complémentaires](#téléchargements-complémentaires) · [Compilation](fr/BUILD.md) · [Essais sur appareil](fr/FIELD.md) · [Résultats des tests](fr/STATUS.md) · [Vérifications avant publication](fr/REVIEW.md)
 
+**Noyau RC1 testé sur un Xiaomi Mi 9.** Le mainteneur a testé le noyau publié `4.14.190-perf-mi9ds` sur un Mi 9 destiné au marché chinois (`cepheus`), sous MIUI `V12.5.6.0.RFACNXM`. MIUI a démarré normalement. Le déverrouillage par empreinte digitale, la réception du réseau mobile, le Wi-Fi et les appels vocaux ont fonctionné sans problème au quotidien.
+
 > [!WARNING]
-> **La RC1 est expérimentale.** Le prototype a fait fonctionner Debian, Docker et des applications OpenGL sur l’Adreno 640. Le noyau et l’installateur exacts de cette RC1 ont seulement été testés sur ordinateur. Le démarrage et la restauration sur un téléphone physique restent à vérifier. Écrire sur `boot` peut empêcher le démarrage. Arrêtez-vous si vous utilisez déjà un noyau personnalisé, si vous n’avez pas de sauvegarde vérifiée hors du téléphone ou si vous ne pouvez pas restaurer l’appareil via Fastboot par USB.
+> **L’écriture de la partition `boot` peut empêcher le téléphone de démarrer.** L’écriture et le retour en arrière en cas de panne avec l’installateur Magisk ont été testés uniquement en simulation. Ne poursuivez pas si vous utilisez déjà un noyau personnalisé, si vous ne disposez pas d’une sauvegarde vérifiée hors du téléphone ou si vous ne pouvez pas restaurer l’appareil avec Fastboot par USB.
 
 ## Par où commencer
 
@@ -69,7 +71,7 @@ Une fois le conteneur démarré, suivez le [guide Debian](fr/DEPLOY.md) pour con
 
 ## Compiler depuis Git
 
-Utilisez Ubuntu 22.04 x86_64 ou WSL 2 avec Clang / LLD 14 et Python 3.10 ou ultérieur. Installez les [dépendances](fr/BUILD.md) et prévoyez au moins 12 GiB libres. Utilisez un compte ordinaire sur un système de fichiers Linux. Les sources contiennent des liens symboliques et des noms réservés sous Windows, dont `aux.c`. Sous WSL, clonez dans votre répertoire personnel Linux. Un dépôt privé nécessite une autorisation d’accès.
+Utilisez Ubuntu 22.04 x86_64 ou WSL 2 avec Clang / LLD 14 et Python 3.10 ou ultérieur. Installez les [dépendances](fr/BUILD.md) et prévoyez au moins 12 GiB libres. Utilisez un compte ordinaire sur un système de fichiers Linux. Les sources contiennent des liens symboliques et des noms réservés sous Windows, dont `aux.c`. Sous WSL, clonez dans votre répertoire personnel Linux.
 
 ```bash
 cd "$HOME"

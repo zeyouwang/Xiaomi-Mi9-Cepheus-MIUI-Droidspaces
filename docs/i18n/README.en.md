@@ -12,12 +12,14 @@
   <a href="README.fr.md">Français</a>
 </p>
 
-The phone still boots into MIUI. Debian runs in the background under Droidspaces. Manage services over SSH or connect to the Chinese-language XFCE desktop over VNC. This repository includes the kernel port, early driver loading changes, patches, build tools and deployment notes.
+The phone still boots into MIUI. Debian runs in the background under Droidspaces. Manage services over SSH or connect to the Chinese-language XFCE desktop over VNC. This repository includes the kernel port, early driver loading changes, patches, build tools and deployment notes. The device notes also cover Docker and hardware-accelerated OpenGL on the Adreno 640.
 
 **[All guides in English](en/INDEX.md)** · [RC1 release](en/RELEASE.md) · [Installation and recovery](en/MAGISK.md) · [Companion downloads](#companion-downloads) · [Build guide](en/BUILD.md) · [Device notes](en/FIELD.md) · [Test results](en/STATUS.md) · [Publication review](en/REVIEW.md)
 
+**RC1 kernel tested on a Xiaomi Mi 9.** The maintainer ran `4.14.190-perf-mi9ds` on the Chinese model (`cepheus`) with MIUI `V12.5.6.0.RFACNXM`. MIUI booted normally. Fingerprint unlock, cellular reception, Wi-Fi and voice calls all worked as expected, with no issues reported in daily use.
+
 > [!WARNING]
-> **RC1 is experimental.** Debian, Docker and OpenGL on the Adreno 640 ran on a prototype. The exact RC1 kernel and installer have only been tested on a computer. Boot and recovery on a physical phone remain unverified. Writing `boot` can leave the phone unable to start. Stop if you already run a custom kernel, lack a verified off-device backup or cannot recover over USB Fastboot.
+> **Writing `boot` can prevent the phone from starting.** The Magisk installer’s write and rollback paths were tested only in simulation. Do not proceed if you already use a custom kernel, lack a verified off-device backup or cannot recover over USB Fastboot.
 
 ## Choose a starting point
 
@@ -69,7 +71,7 @@ Follow [Debian setup](en/DEPLOY.md) to configure SSH and the desktop. On a compu
 
 ## Build from Git
 
-Use Ubuntu 22.04 x86_64 or WSL 2 with Clang / LLD 14 and Python 3.10+. Install the [build dependencies](en/BUILD.md) and allow at least 12 GiB. Work as a regular user on a Linux filesystem. The source includes symlinks and Windows-reserved names such as `aux.c`. In WSL, clone under your Linux home directory. Private repositories require authorized access.
+Use Ubuntu 22.04 x86_64 or WSL 2 with Clang / LLD 14 and Python 3.10+. Install the [build dependencies](en/BUILD.md) and allow at least 12 GiB. Work as a regular user on a Linux filesystem. The source includes symlinks and Windows-reserved names such as `aux.c`. In WSL, clone under your Linux home directory.
 
 ```bash
 cd "$HOME"

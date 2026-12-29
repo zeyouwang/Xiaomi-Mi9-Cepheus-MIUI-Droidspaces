@@ -15,7 +15,7 @@
 | Procedência | Quatro arquivos originais passaram nos testes. Seis grupos de patches em 147 caminhos reproduziram 70.841 entradas do kernel e 2.815 da WLAN iguais às da revisão fixada. | Confira origem, termos, aviso de modificação e data de cada arquivo. Preserve a [tabela de fontes](SOURCES.md) e o código correspondente. |
 | Anexos enviados | Os seis tamanhos e hashes SHA-256 coincidiram com os do GitHub. Os quatro inventários ZIP passaram. O kit Developer extraído correspondeu ao Git. | Mantenha a tag, a [lista de hashes](../../../releases/v1.0.0-rc1/SHA256SUMS) e os anexos originais em sincronia. Preserve os arquivos dos links de download existentes. |
 | Instalador | A recompilação offline com Installer-Source e o ZIP Prebuilt fixado produziu um ZIP Magisk idêntico. | A descrição curta do módulo e a saída da verificação inicial divergem sobre quando exportar o backup. Siga o [guia](MAGISK.md) e confira uma cópia externa antes do primeiro reinício. Ajuste a descrição curta e teste de novo no próximo pacote. |
-| Hardware | Há registros de uso do protótipo. A gravação e a reversão da revisão 2 só foram testadas em simulação. | Mantenha o rótulo experimental. Com a [lista de verificação](CHECKLIST.md), registre instalação, inicialização a frio, recuperação e regressões de hardware da versão exata. |
+| Hardware | O mantenedor confirmou a inicialização da MIUI e o uso diário com o kernel RC1 no Mi 9. A gravação e a reversão pelo instalador da revisão 2 foram testadas apenas em simulação. | Mantenha o rótulo experimental. Com a [lista de verificação](CHECKLIST.md), registre instalação, inicialização a frio, recuperação e regressões de hardware da versão exata. |
 
 ## Compilação a partir do kit de patches separado
 

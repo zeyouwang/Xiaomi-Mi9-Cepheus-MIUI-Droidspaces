@@ -4,7 +4,9 @@
 
 [Berkas rilis](RELEASE.md) · [Daftar hash](../../../releases/v1.0.0-rc1/SHA256SUMS) · [Catatan ponsel pengembangan](FIELD.md)
 
-**Kesimpulan** — Kompilasi dari salinan Git bersih berhasil. Pemasang Magisk, pemulihan kesalahan, dan pengemasan RC1 diuji di komputer. Belum ada catatan boot perangkat fisik dengan RC1 yang persis ini. Pisahkan pengalaman pemilik prototipe dari hasil pengujian rilis.
+**Kernel RC1 sudah diuji pada Xiaomi Mi 9.** Pengelola proyek menguji kernel rilis `4.14.190-perf-mi9ds` pada Mi 9 versi Tiongkok (`cepheus`) dengan MIUI `V12.5.6.0.RFACNXM`. MIUI menyala dengan normal. Buka kunci dengan sidik jari, penerimaan sinyal seluler, koneksi Wi-Fi, dan panggilan suara berfungsi normal. Tidak ada kendala dalam penggunaan sehari-hari.
+
+Kompilasi dari salinan Git yang bersih berhasil. Citra boot dikemas dan diperiksa di komputer. Pemasang Magisk masih eksperimental. Penulisan dan pemulihan otomatis baru diuji lewat simulasi. Pemulihan dari cadangan eksternal belum diuji pada ponsel.
 
 ## Hasil kompilasi ulang
 
@@ -36,7 +38,7 @@ QEMU ARM64 dijalankan tanpa jaringan atau akses langsung ke perangkat fisik. Uji
 | Satu kesalahan penulisan | Pemulihan dan pembacaan ulang dilakukan. Pembandingan luring atas 128 MiB data asli cocok persis dan penulisan ulang diblokir. |
 | Kesalahan terus-menerus | Pemasang melaporkan pemulihan belum terverifikasi, mempertahankan status dan menolak percobaan ulang. Tidak ada jaminan pemulihan jika daya putus, proses dihentikan, atau perangkat rusak. |
 
-Antarmuka dan izin nyata Magisk, akses UFS, boot MIUI, pemulihan fisik, serta regresi perangkat keras masih menunggu uji. Pengukuran Qualcomm RTIC yang sesuai tidak dibuat. Verifikasi internal tidak memberikan tanda tangan produsen. Penghapusan modul tidak membatalkan penulisan. Baca [pencadangan dan pemulihan](MAGISK.md).
+Pengujian pada perangkat mencakup proses boot normal dan penggunaan sehari-hari. Antarmuka dan izin Magisk, penulisan ke UFS, regresi perangkat keras, serta pemulihan dari cadangan eksternal masih perlu diuji secara terpisah. Pengukuran Qualcomm RTIC yang sesuai tidak dibuat. Verifikasi internal tidak memberikan tanda tangan produsen. Penghapusan modul tidak membatalkan penulisan. Baca [pencadangan dan pemulihan](MAGISK.md).
 
 ## Ponsel pengembangan
 

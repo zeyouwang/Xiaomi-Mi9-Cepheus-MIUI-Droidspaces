@@ -7,7 +7,7 @@
 [Current English installer guide](i18n/en/MAGISK.md)
 
 > [!WARNING]
-> This is an experimental installer for people who can recover their own phone over USB Fastboot. **Boot and recovery with this exact RC1 remain untested on a physical phone.** If you only want Debian and your kernel already passes the Droidspaces checks, [skip kernel installation](i18n/en/DEPLOY.md). Stop if you already use a custom kernel.
+> **The maintainer confirmed normal MIUI startup and daily use of the RC1 kernel on a Mi 9.** The Magisk installer remains experimental. Its write and rollback tests used a simulator. Only proceed if you can recover your device over USB Fastboot. If you only want Debian and your kernel already passes the Droidspaces checks, [skip kernel installation](i18n/en/DEPLOY.md). Stop if you already use a custom kernel.
 
 ## Before choosing a ZIP
 

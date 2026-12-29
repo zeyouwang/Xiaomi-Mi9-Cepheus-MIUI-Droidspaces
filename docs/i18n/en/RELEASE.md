@@ -4,8 +4,10 @@
 
 This release targets the standard Xiaomi Mi 9 (`cepheus`) with mainland China MIUI `V12.5.6.0.RFACNXM` and Android 11. The packaged kernel is `4.14.190-perf-mi9ds`.
 
+The maintainer tested this RC1 kernel on a Mi 9. MIUI booted normally. Fingerprint unlock, cellular reception, Wi-Fi and voice calls all worked as expected, with no issues reported in daily use.
+
 > [!WARNING]
-> **Experimental release. Boot and recovery with this exact RC1 remain untested on a physical phone.** Check your device and firmware and keep a verified backup off the phone. The direct installer cannot be used over a custom kernel. Removing the module will not restore the previous boot partition.
+> The Magisk installer is experimental. Writes and rollback were tested in simulation only. Recovery from an external backup has not been tested on the phone. Verify your model, firmware and off-device backup first. Do not use this installer over a custom kernel. Removing the module does not restore the original `boot` partition.
 
 ## Downloads
 
