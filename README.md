@@ -4,7 +4,7 @@
 
 小米 9 照常启动 MIUI，Debian 在后台运行。在电脑上用 SSH 管理服务，通过 VNC 打开中文 XFCE 桌面。这个仓库记录了内核适配、开机驱动加载和容器部署的完整过程，并提供配套源码、补丁与工具。
 
-[下载 RC1](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/tag/v1.0.0-rc1) · [安装与恢复](docs/MAGISK.md) · [本机编译](source/docs/BUILD.md) · [实机开发笔记](notes/README.md) · [验证记录](docs/STATUS.md)
+[下载 RC1](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/tag/v1.0.0-rc1) · [安装与恢复](docs/MAGISK.md) · [配套软件下载](#配套软件下载) · [本机编译](source/docs/BUILD.md) · [实机开发笔记](notes/README.md) · [验证记录](docs/STATUS.md)
 
 > [!WARNING]
 > **RC1 是实验版本。** 原型机上运行过 Debian、Docker 和使用 Adreno 640 的 OpenGL 应用。本次分发的内核与安装器只完成了电脑端验证，尚未在真机上验证启动和恢复。写入 boot 有无法开机的风险。已经换过内核、缺少可核对的外部备份或没有 USB Fastboot 恢复条件时，请勿写入。
@@ -33,6 +33,30 @@
 | 不随包提供 | MIUI 固件、个人 boot、Magisk 应用、Droidspaces、Debian 根文件系统及第三方 APK |
 
 在 Magisk 模块页选择直装包时只预检并备份。先把备份复制到电脑并核验，正常重启以激活模块。首次点「操作」会显示警告。3 至 90 秒内再次点击会写入 boot。**移除模块不会恢复原内核。** 写入前请读完[完整步骤](docs/MAGISK.md)。已在用定制内核的原型机无需重复安装。
+
+## 配套软件下载
+
+**已有可用的 Magisk 和兼容内核时**，按本项目跑 Debian 只需准备 Droidspaces 和一份 Debian 镜像。想在手机上看 XFCE 桌面，再装 AVNC。RC1 不附带下表中的 APK 或系统镜像。
+
+点击项目名查看源码，点击版本号进入原作者的发布页，在 **Assets** 中选对应文件。表中列出本次记录的版本，其他版本需另行验证。
+
+| 上游项目 | 版本与文件 | 什么时候需要 |
+| --- | --- | --- |
+| [Droidspaces](https://github.com/ravindu644/Droidspaces-OSS) | [7.6.0](https://github.com/ravindu644/Droidspaces-OSS/releases/tag/v7.6.0) · `Droidspaces-universal-v7.6.0.apk` | 在 Android 上管理容器。首次使用按[官方安装指南](https://www.droidspaces.org/docs/installation-android.html)授权并安装后台组件 |
+| [Droidspaces rootfs](https://github.com/Droidspaces/Droidspaces-rootfs-builder) | [20261227-045649](https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/tag/v20261227-045649) · Debian 13 XFCE ARM64 | 在 Droidspaces 中导入一次。已有 Debian 容器可跳过 |
+| [AVNC](https://github.com/gujjwal00/avnc) | [3.3.1](https://github.com/gujjwal00/avnc/releases/tag/v3.3.1) · `AVNC-3.3.1.apk` | 手机连接 Debian 里的 TigerVNC 桌面。只用 SSH 可跳过 |
+| [Magisk](https://github.com/topjohnwu/Magisk) | [31.1](https://github.com/topjohnwu/Magisk/releases/tag/v31.1) · `Magisk-v31.1.apk` | RC1 直装前须已取得 root。仅安装 APK 不满足条件，详见[安装与恢复](docs/MAGISK.md) |
+| [Anland](https://github.com/SuperTurtleDev/anland) | [5.24](https://github.com/SuperTurtleDev/anland/releases/tag/5.24) · `Anland-v5.24.apk` | 可选的 [Wayland 方案](https://www.droidspaces.org/docs/anland.html)，XFCE + VNC 不需要 |
+| [Tessera Linux](https://github.com/daryan044/tessera-linux) | [0.10.0](https://github.com/daryan044/tessera-linux/releases/tag/v0.10.0) · `tessera-v0.10.0.apk` | 独立的 Linux 方案。只运行一套 Droidspaces Debian 时跳过 |
+
+**镜像怎么选？** 在 Droidspaces 的「Repository」中选择 Debian 13 XFCE（`aarch64`），或从上表的发布页手动下载并导入，两种方式选一种。应用仓库的版本会更新。要复现本次环境，请认准以下文件。
+
+```text
+Debian-13-XFCE-Droidspaces-rootfs-aarch64-20261227-v20261227-045649.tar.xz
+SHA-256  2166d5e4d64c6693c369c1e7b3b93b5271a3078af09d1721b6ca5da011c9c978
+```
+
+容器启动后，按 [Debian 部署指南](source/docs/DEPLOY.md)配置 SSH 和桌面。电脑端可用 [OpenSSH](https://www.openssh.com/) 和 [TigerVNC Viewer](https://github.com/TigerVNC/tigervnc/releases)，连接方式见[实机笔记](notes/docs/debian-notes.md)。
 
 ## 从 Git 仓库构建
 
