@@ -12,6 +12,10 @@ python3 -I tools/check-downloads.py "$HOME/Downloads/Mi9-Cepheus-RC1-Magisk.zip"
 
 Windows 可以使用 `py -3 -I tools\check-downloads.py` 加文件路径，或用 `Get-FileHash` 对照清单。哈希用于核对下载内容，不能代替来源验证和真机测试。
 
+## 从上游重新核对源码
+
+完整 Git 版可直接构建。若要回放原始补丁，尤其是重新下载的 AOSP 归档只因时间戳导致整体摘要变化时，请阅读[上游归档与离线重建](../docs/RECONSTRUCT.md)。[重建脚本](reconstruct.py)验证上游内容、源码清单和执行权限，要求全新目标目录。它不改动已检出的 `source/`。
+
 ## 工具如何组合
 
 | 用途 | 对应源码 | 所需输入 |

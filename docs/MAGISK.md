@@ -1,5 +1,7 @@
 # 小米 9 · Magisk 直装内核 RC1
 
+[English installation and recovery guide](MAGISK.en.md) · [公开前复核](RELEASE-REVIEW.md) · [回到首页](../README.md)
+
 **[下载唯一需要在手机里选择的 ZIP](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Magisk.zip)**　[校验清单](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/SHA256SUMS)　[安装器源码](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Installer-Source.zip)　[完整内核源码](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Developer.zip)
 
 这是供有恢复经验的用户试验的本地候选版，尚未在小米 9 上验证本包的安装、启动和恢复。**已经运行定制内核的手机请停在这里。** 如果你只想体验 Linux，也请先确认确实需要换内核。
@@ -32,6 +34,8 @@
 ```text
 751cabb0969f8e219a7b84a434587acb0679d1b57f5449a1e4dc438dbd65bf99  Mi9-Cepheus-RC1-Magisk.zip
 ```
+
+**备份时机**　模块短描述中提到重启后外存。请以预检完成时的提示为准，在首次重启前就把备份复制到电脑并核验。不要等到写入后再导出。
 
 ### 二、明确确认才写入
 

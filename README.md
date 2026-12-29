@@ -1,17 +1,29 @@
-# 小米 9 上的 Debian · 保留 MIUI
+<h1 align="center">小米 9 上的 Debian · 保留 MIUI</h1>
 
-**Xiaomi Mi 9 (cepheus) · MIUI 12.5 · Droidspaces · Debian ARM64**
+<p align="center"><strong>Xiaomi Mi 9 (cepheus) · MIUI 12.5 · Droidspaces · Debian ARM64</strong></p>
+
+<p align="center">
+  <a href="docs/i18n/README.en.md">English</a> ·
+  <strong>简体中文</strong> ·
+  <a href="docs/i18n/README.tr.md">Türkçe</a> ·
+  <a href="docs/i18n/README.ja.md">日本語</a> ·
+  <a href="docs/i18n/README.id.md">Bahasa Indonesia</a> ·
+  <a href="docs/i18n/README.pt-BR.md">Português</a> ·
+  <a href="docs/i18n/README.fr.md">Français</a>
+</p>
 
 小米 9 照常启动 MIUI，Debian 在后台运行。在电脑上用 SSH 管理服务，通过 VNC 打开中文 XFCE 桌面。这个仓库记录了内核适配、开机驱动加载和容器部署的完整过程，并提供配套源码、补丁与工具。
 
-[下载 RC1](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/tag/v1.0.0-rc1) · [安装与恢复](docs/MAGISK.md) · [配套软件下载](#配套软件下载) · [本机编译](source/docs/BUILD.md) · [实机开发笔记](notes/README.md) · [验证记录](docs/STATUS.md)
+[下载 RC1](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/tag/v1.0.0-rc1) · [安装与恢复](docs/MAGISK.md) · [配套软件下载](#配套软件下载) · [本机编译](source/docs/BUILD.md) · [实机开发笔记](notes/README.md) · [验证记录](docs/STATUS.md) · [公开前复核](docs/RELEASE-REVIEW.md)
 
 > [!WARNING]
-> **RC1 是实验版本。** 原型机上运行过 Debian、Docker 和使用 Adreno 640 的 OpenGL 应用。本次分发的内核与安装器只完成了电脑端验证，尚未在真机上验证启动和恢复。写入 boot 有无法开机的风险。已经换过内核、缺少可核对的外部备份或没有 USB Fastboot 恢复条件时，请勿写入。
+> **RC1 是实验版本。** 原型机上运行过 Debian、Docker 和使用 Adreno 640 的 OpenGL 应用。RC1 内核与安装器只完成了电脑端验证，尚未在真机上验证启动和恢复。写入 boot 有无法开机的风险。已经换过内核、缺少可核对的外部备份或没有 USB Fastboot 恢复条件时，请勿写入。
 >
 > **Experimental build for the Chinese Mi 9 only.** The RC1 installer writes the boot partition after confirmation. The exact release has not been boot-tested on a physical phone. Keep a verified off-device backup.
 
 ## 先选入口
+
+**只想跑 Debian？** 先看 Droidspaces 的内核检查结果。已有兼容内核和 root 的设备可直接看[配套软件下载](#配套软件下载)，无需重复写入 `boot`。
 
 | 我想做什么 | 下载或打开 | 第一步 |
 | --- | --- | --- |
@@ -30,9 +42,10 @@
 | 固件 | 国行 MIUI `V12.5.6.0.RFACNXM`，Android 11，ARM64，已解锁 Bootloader |
 | 起点 | 原厂内核 `4.14.180-perf-gb24d113`，正式版 Magisk 31.1 已正常工作 |
 | 结果 | RC1 内核 `4.14.190-perf-mi9ds`，保留本机 Magisk ramdisk 和 MIUI |
+| 布局 | 非 A/B，`boot` 为 128 MiB。准备好本机的 USB Fastboot 恢复环境 |
 | 不随包提供 | MIUI 固件、个人 boot、Magisk 应用、Droidspaces、Debian 根文件系统及第三方 APK |
 
-在 Magisk 模块页选择直装包时只预检并备份。先把备份复制到电脑并核验，正常重启以激活模块。首次点「操作」会显示警告。3 至 90 秒内再次点击会写入 boot。**移除模块不会恢复原内核。** 写入前请读完[完整步骤](docs/MAGISK.md)。已在用定制内核的原型机无需重复安装。
+在 Magisk 模块页选择直装包时只预检并备份。**先把 `boot-before.img` 复制到电脑，核对大小（134217728 字节）和 SHA-256，再正常重启以激活模块。** 首次点「操作」会显示警告。3 至 90 秒内再次点击并通过检查后会写入 `boot`。**移除模块不会恢复原内核。** 写入前请读完[安装与恢复步骤](docs/MAGISK.md)。 另有[英文版安装与恢复指南](docs/MAGISK.en.md)。
 
 ## 配套软件下载
 
@@ -79,7 +92,7 @@ JOBS=6 OUT="$HOME/mi9-rc1-out" bash build.sh
 | 位置 | 内容 |
 | --- | --- |
 | [内核](source/kernel/) · [WLAN](source/wlan/) | 已应用移植改动的内核和独立 Wi-Fi 驱动源码 |
-| [配置](source/configs/cepheus.config) · [六组补丁](source/patches/series) | 容器、音频、显示、模块卷和平台适配。补丁已合入，不要重复应用 |
+| [配置](source/configs/cepheus.config) · [六组补丁](source/patches/series) · [从上游重建](docs/RECONSTRUCT.md) | 容器、音频、显示、模块卷和平台适配。补丁已合入，不要重复应用 |
 | [构建脚本](source/scripts/build.sh) · [驱动卷生成器](source/scripts/volume.py) | 编译、模块符号核对、早期驱动卷和设备树检查 |
 | [部署工具](source/deploy/) · [SSH 示例](source/deploy/ssh-config.example) | Debian 桌面服务、VNC、SSH 转发和 GPU 检查 |
 | [Magisk 安装器](tools/magisk/) · [Windows 工具](tools/windows/) · [Python 入口](tools/portable/) | 查看各发布包的实现和重建方式 |
@@ -89,6 +102,8 @@ JOBS=6 OUT="$HOME/mi9-rc1-out" bash build.sh
 
 ## 许可和反馈
 
-见[上游版本、补丁来源和许可](source/docs/SOURCES.md)、[内核 COPYING](source/kernel/COPYING) 与[安装器第三方许可](tools/magisk/licenses/)。保留各组件原有授权与署名，新增独立工具和文档的对外许可尚待确认。
+[许可范围](LICENSE.md) · [上游版本和补丁来源](source/docs/SOURCES.md) · [内核 COPYING](source/kernel/COPYING) · [安装器第三方许可](tools/magisk/licenses/)
 
-反馈时请提供设备代号、固件、内核版本、软件版本、执行阶段和必要的脱敏错误摘要。请保留个人启动镜像、日志原件、口令、私钥和设备标识在本地。
+`zeyouwang` 的原创独立工具采用 [MIT](LICENSES/MIT.txt)，原创文档和译本采用 [CC BY 4.0](LICENSES/CC-BY-4.0.txt)。内核、衍生补丁和第三方组件沿用各自许可。上游硬件固件和一个驱动头文件仍需核对再分发条件，详见[公开前复核](docs/RELEASE-REVIEW.md)。
+
+欢迎[提交修正或反馈](CONTRIBUTING.md)。请提供设备代号、固件、内核版本、软件版本、执行阶段和脱敏错误摘要。请勿上传个人启动镜像、日志原件、口令、私钥或设备标识。
