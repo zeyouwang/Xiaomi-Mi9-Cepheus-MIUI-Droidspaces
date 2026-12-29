@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 zeyouwang
-"""Check project Markdown and all seven overview pages in a full checkout, offline."""
+"""Verify local navigation, translations and release examples in a full checkout."""
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 import re
@@ -26,12 +26,93 @@ RC1 = (
 )
 LINK = re.compile(r'\]\(([^)\n]+)\)|\bhref="([^"\n]+)"')
 FENCE = re.compile(r"^\x60\x60\x60[^\n]*\n(.*?)^\x60\x60\x60\s*$", re.M | re.S)
+I18N = ROOT / "docs/i18n"
+TRANSLATED = ("ja",)
+SOURCES = {
+    "RELEASE": "releases/v1.0.0-rc1/README.md",
+    "MAGISK": "docs/MAGISK.md",
+    "WINDOWS": "docs/WINDOWS.md",
+    "TOOLS": "tools/README.md",
+    "INSTALLER": "tools/magisk/README.md",
+    "SOURCE": "source/README.md",
+    "BUILD": "source/docs/BUILD.md",
+    "DEPLOY": "source/docs/DEPLOY.md",
+    "SOURCES": "source/docs/SOURCES.md",
+    "VALIDATION": "source/docs/VALIDATION.md",
+    "RECONSTRUCT": "docs/RECONSTRUCT.md",
+    "STATUS": "docs/STATUS.md",
+    "FIELD": "notes/README.md",
+    "KERNEL": "notes/docs/kernel-notes.md",
+    "DEBIAN": "notes/docs/debian-notes.md",
+    "CHECKLIST": "notes/docs/validation.md",
+    "REVIEW": "docs/RELEASE-REVIEW.md",
+    "LICENSE": "LICENSE.md",
+    "CONTRIBUTING": "CONTRIBUTING.md",
+}
+TOPICS = {ROOT / path: name for name, path in SOURCES.items()}
+TOPICS[ROOT / "docs/MAGISK.en.md"] = "MAGISK"
+TOPICS[ROOT / "tools/magisk"] = "INSTALLER"
+HOME = {lang: I18N / f"README.{lang}.md" for lang in TRANSLATED}
+FOLDERS = {I18N / lang: lang for lang in TRANSLATED}
+ORIGINAL_RELEASE = "https://github.com" + PROJECT + "releases/tag/" + TAG
 errors = []
 
 
 def check(ok, page, message):
     if not ok:
         errors.append(f"{page.relative_to(ROOT)}: {message}")
+
+
+def anchors(text):
+    found = set(re.findall(r'<a (?:id|name)="([^"]+)"', text))
+    for title in re.findall(r"^#{1,6} (.*)$", text, re.M):
+        found.add(re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-"))
+    return found
+
+
+def code_samples(text):
+    # The package-directory comment is translated in the prose.
+    return [re.sub(r"^# 在存放发布归档的目录中\n", "", block) for block in FENCE.findall(text)]
+
+
+def check_translation(page, text, topic):
+    source = ROOT / SOURCES[topic]
+    if not source.is_file():
+        check(False, source, "missing original")
+        return
+    original = source.read_text(encoding="utf-8")
+    before, after = code_samples(original), code_samples(text)
+    if topic == "FIELD" and after:
+        # Translate labels while keeping every Mermaid edge and node.
+        before[0] = re.sub(r'"[^"\n]+"', '""', before[0])
+        after[0] = re.sub(r'"[^"\n]+"', '""', after[0])
+    if topic == "CHECKLIST":
+        check(len(after) == 1 and after[0].count("### ") == 3, page, "missing report template")
+        check(text.count("- [ ] ") == original.count("- [ ] "), page, "checklist incomplete")
+    else:
+        check(after == before, page, "different command blocks, test output or graph topology")
+    for digest in set(re.findall(r"\b[a-f0-9]{40,64}\b", original)):
+        check(digest in text, page, f"missing reference {digest}")
+    if topic == "KERNEL":
+        rows = r"^\| [\x60][A-Z_0-9]+[\x60] \| [ymn—] \|.*$|^\| SM8150P? v[12] \|.*$"
+        check(re.findall(rows, original, re.M) == re.findall(rows, text, re.M),
+              page, "kernel configuration or timing rows differ")
+    if topic in ("MAGISK", "RELEASE"):
+        check("> [!WARNING]" in text, page, "missing experimental release warning")
+        for val in ("4.14.180-perf-gb24d113", "4.14.190-perf-mi9ds", "V12.5.6.0.RFACNXM",
+                    "Magisk 31.1", "cepheus"):
+            check(val in text, page, f"missing version {val}")
+        check(re.search(r"(?<!\d)3(?!\d)[^\n]{0,18}(?<!\d)90(?!\d)", text), page, "check action timing")
+    if topic == "MAGISK":
+        for val in ("versionCode=2", "boot-before.img", "134217728", "128 MiB", "ready.sha256",
+                    "candidate.img", "UNVERIFIED.part", "USB", "Fastboot"):
+            check(val in text, page, f"missing recovery detail {val}")
+    if topic in ("LICENSE", "REVIEW"):
+        check("MIT" in text and "CC BY 4.0" in text,
+              page, "missing license scope")
+    if topic == "DEBIAN":
+        for val in ("55, 209, 166", "243, 157, 59", "20, 37, 57", "trixie-security"):
+            check(val in text, page, f"missing deployment example {val}")
 
 
 def scan(page, ledger):
@@ -41,6 +122,9 @@ def scan(page, ledger):
     links = set()
     languages = []
     count = 0
+    lang = FOLDERS.get(page.parent) or next((l for l, path in HOME.items() if path == page), None)
+    directory = I18N / lang if lang else None
+    within = set()
     for md, html in LINK.findall(doc):
         target = md or html
         u = urlsplit(target)
@@ -58,19 +142,62 @@ def scan(page, ledger):
                     bits = rel.split("/", 2)
                     check(len(bits) == 3 and bits[1] in (TAG, "main")
                           and (ROOT / unquote(bits[-1])).exists(), page, f"missing project path {rel}")
-            links.add(target)
+                if lang and rel.startswith(("blob/", "tree/")):
+                    path = ROOT / unquote(rel.split("/", 2)[-1])
+                    check(path.suffix.lower() != ".md" and path not in TOPICS and
+                          not (path / "README.md").exists(), page, "use a local translated guide")
+                if lang and rel.startswith("releases/tag/"):
+                    check(page == directory / "RELEASE.md" and target == ORIGINAL_RELEASE,
+                          page, "route releases through the translated file list")
+                if lang:
+                    check(rel != "", page, "link to the selected home page")
+            links.add("RELEASE" if target == ORIGINAL_RELEASE else target)
             continue
         if not u.path:
-            if page in PAGES:
-                anchors = {h.lower().replace(" ", "-") for h in re.findall(r"^## (.*)$", doc, re.M)}
-                check(unquote(u.fragment) in anchors, page, f"unmatched heading {target}")
+            check(unquote(u.fragment) in anchors(doc), page, f"unmatched heading {target}")
             continue
         p = (page.parent / unquote(u.path)).resolve()
         check(p.is_relative_to(ROOT) and p.exists(), page, f"missing or external path {target}")
-        if html and p in PAGES:
+        if not p.is_relative_to(ROOT) or not p.exists():
+            continue
+        if u.fragment and p.is_file() and p.suffix == ".md":
+            check(unquote(u.fragment) in anchors(p.read_text(encoding="utf-8")),
+                  page, f"unmatched destination heading {target}")
+        if html and page in PAGES and p in PAGES:
             languages.append(p)
+            continue
+        topic = TOPICS.get(p)
+        if lang:
+            if p.parent == directory and p.suffix == ".md":
+                check(p.stem in SOURCES or p.stem == "INDEX", page, f"unknown guide {target}")
+                topic = p.stem
+                within.add(topic)
+            elif p == HOME[lang]:
+                within.add("HOME")
+            elif p.suffix.lower() == ".md" or (p / "README.md").exists() or p in TOPICS:
+                check(False, page, f"link leaves {lang} documentation: {target}")
+        if topic != "INDEX":
+            links.add(topic or str(p))
+    if lang:
+        if page == HOME[lang]:
+            check("INDEX" in within, page, "missing local index")
         else:
-            links.add(str(p))
+            check("HOME" in within, page, "missing local home link")
+            if page.stem == "INDEX":
+                check(within == set(SOURCES) | {"HOME"}, page, "incomplete local guide index")
+            else:
+                check("INDEX" in within, page, "missing return to index")
+                if page.stem in SOURCES:
+                    check_translation(page, text, page.stem)
+                else:
+                    check(False, page, "unmapped translated document")
+            columns = None
+            for line in doc.splitlines():
+                if line.startswith("|"):
+                    columns = columns or line.count("|")
+                    check(line.endswith("|") and line.count("|") == columns, page, "broken table row")
+                else:
+                    columns = None
     if page in PAGES:
         check(len(languages) == 6 and set(languages) == set(PAGES) - {page},
               page, "language switch must reach the six other pages")
@@ -98,6 +225,9 @@ def main():
     for folder in ("docs", "tools", "notes", "releases", "source/docs"):
         docs.update((ROOT / folder).rglob("*.md"))
     docs.update(PAGES)
+    docs.update(TOPICS.keys() - {ROOT / "tools/magisk"})
+    for folder in FOLDERS:
+        docs.update(folder / (topic + ".md") for topic in (*SOURCES, "INDEX"))
     total = 0
     reference = None
     for page in [*PAGES, *sorted(docs - set(PAGES))]:
@@ -111,13 +241,14 @@ def main():
                 reference = links, blocks
                 check(len(blocks) == 2, page, "expected rootfs and build examples")
             else:
-                check((links, blocks) == reference, page, "links or code blocks differ from Chinese")
+                check((links, blocks) == reference, page, "overview topics, downloads or code blocks differ")
         if page.name in ("MAGISK.md", "MAGISK.en.md"):
             check(entries["Mi9-Cepheus-RC1-Magisk.zip"] in page.read_text(encoding="utf-8"),
                   page, "stale installer checksum")
     if errors:
         sys.exit("\n".join(errors))
-    print(f"OK: {len(docs)} documents, {total} link occurrences, 7 overviews, 42 language switches.")
+    print(f"OK: {len(docs)} documents, {total} link occurrences, 7 overviews, 42 language switches, "
+          f"{len(TRANSLATED)} translated sets of {len(SOURCES)} guides plus indexes.")
     print("Offline only. Review translations, external destinations and real hardware separately.")
 
 
