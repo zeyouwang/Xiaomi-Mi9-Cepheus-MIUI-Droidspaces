@@ -1,6 +1,6 @@
 # 发布包与对应源码
 
-每个入口都对应同一个 [RC1 版本](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/tag/v1.0.0-rc1)。Git 仓库保留展开后的源文件，下载版附带运行所需的目录结构。不要把个人 boot 放在仓库或提交记录里。
+下文中的内核安装包对应同一个 [RC1 版本](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/tag/v1.0.0-rc1)。Git 仓库保留展开后的源文件，下载版附带运行所需的目录结构。不要把个人 boot 放在仓库或提交记录里。
 
 ## 核对下载文件
 
@@ -27,6 +27,7 @@ Windows 可以使用 `py -3 -I tools\check-downloads.py` 加文件路径，或�
 | 重建手机端直装包 | [安装器源码与说明](magisk/README.md) | 已核验的 Prebuilt ZIP、ARM64 交叉编译器和随附静态依赖 |
 | 导出原有备份 | [可选 Windows 脚本](magisk/BackupOnly.ps1) | 完成预检的手机、USB ADB、个人备份目录 |
 | 部署 Debian 服务 | [部署脚本](../source/deploy/) | 已在 Droidspaces 里运行的 Debian ARM64 |
+| 在 Anland 的 KDE 托盘管理 Wi-Fi | [手机桥接和托盘源码](mi9-wifi/README.md) | 独立工具，需 Android 11、Magisk 和已运行的 Debian Anland KDE |
 
 ### 开发版与 Git 版的差异
 

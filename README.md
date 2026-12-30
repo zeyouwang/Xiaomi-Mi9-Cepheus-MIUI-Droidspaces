@@ -34,6 +34,7 @@
 | 普通用户 · 手机端安装 | [Magisk 直装 ZIP · 20.70 MiB](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Magisk.zip) | [核对手机、备份与恢复](docs/MAGISK.md)。只选这个原样 ZIP，无需自己提供 boot |
 | 开发者 · 离线编译或修改 | [开发版 ZIP · 212.45 MiB](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Developer.zip) | 解压外层 ZIP，保留内层源码归档，进入开发版目录运行 `bash build.sh check` |
 | 已能启动 Droidspaces | [Debian 部署指南](source/docs/DEPLOY.md) · [桌面与 GPU 笔记](notes/docs/debian-notes.md) | 可直接从容器环境与服务检查开始 |
+| 在 Anland 的 KDE 托盘管理手机 Wi-Fi | [Wi-Fi 桥接工具与安装说明](tools/mi9-wifi/README.md) | 已运行 Debian 和 Anland KDE。可扫描附近热点，并使用 MIUI 的无线连接 |
 | 想在电脑上生成个人镜像 | [Windows 预编译包 · 20.71 MiB](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Prebuilt.zip) | [使用个人 Magisk 模板](docs/WINDOWS.md)。此包不在手机上安装 |
 
 [发布文件校验清单](releases/v1.0.0-rc1/SHA256SUMS) · [安装器源码 ZIP](https://github.com/zeyouwang/Xiaomi-Mi9-Cepheus-MIUI-Droidspaces/releases/download/v1.0.0-rc1/Mi9-Cepheus-RC1-Installer-Source.zip) · [Windows 可选备份导出工具](tools/magisk/BackupOnly.ps1) · [校验下载文件和工具对应表](tools/README.md)

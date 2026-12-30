@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=小米 9 Wi-Fi
+Comment=搜索并切换 MIUI 无线网络
+Icon=network-wireless
+Exec=/usr/bin/python3 -I -B /opt/mi9-wifi/tray.py --open
+Terminal=false
+StartupNotify=false
+Categories=Network;Settings;
+OnlyShowIn=KDE;
